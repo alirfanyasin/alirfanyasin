@@ -1,0 +1,111 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="340" viewBox="0 0 1200 340" role="img" aria-label="Chronicle: I Understand, II Build, III Improve">
+  <defs>
+    <filter id="glow" x="-30%" y="-80%" width="160%" height="260%">
+      <feGaussianBlur stdDeviation="5" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="soft" x="-30%" y="-80%" width="160%" height="260%">
+      <feGaussianBlur stdDeviation="2" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <filter id="blur12" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="12"/></filter>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/>
+      <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .06 0"/>
+    </filter>
+    <linearGradient id="goldText" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFF4CF"/>
+      <stop offset=".5" stop-color="#D9B45A"/>
+      <stop offset="1" stop-color="#8C6A28"/>
+    </linearGradient>
+    <linearGradient id="rule" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#D9B45A" stop-opacity="0"/>
+      <stop offset=".5" stop-color="#D9B45A" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#D9B45A" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="vignette" cx="50%" cy="50%" r="72%">
+      <stop offset="55%" stop-color="#000" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#000" stop-opacity=".8"/>
+    </radialGradient></defs>
+  <style>
+    text { font-family: 'Cinzel','Trajan Pro','Times New Roman',Georgia,serif; }
+    .fadePulse { animation: fadePulse 3.2s ease-in-out infinite; }
+    @keyframes fadePulse { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
+    .breathe { animation: breathe 4s ease-in-out infinite; }
+    @keyframes breathe { 0%, 100% { opacity: .7; } 50% { opacity: 1; } }
+    .spin { animation: spin 90s linear infinite; }
+    .spinR { animation: spin 60s linear infinite reverse; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .flicker { animation: flicker 1.7s ease-in-out infinite; }
+    @keyframes flicker { 0%, 100% { opacity: 1; } 20% { opacity: .55; } 35% { opacity: .9; } 60% { opacity: .65; } 80% { opacity: .95; } }
+    .ember1 { animation: rise1 7s linear infinite; }
+    .ember2 { animation: rise2 9s linear infinite; }
+    @keyframes rise1 { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: 1; } 100% { transform: translate(40px, -330px); opacity: 0; } }
+    @keyframes rise2 { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: .9; } 100% { transform: translate(-35px, -300px); opacity: 0; } }
+    .prog { transform-box: fill-box; transform-origin: left center; animation: prog 10s ease-in-out infinite; }
+    @keyframes prog { 0% { transform: scaleX(0); } 18%, 100% { transform: scaleX(1); } }
+    .attained { opacity: 0; animation: attained 10s ease-out infinite; }
+    @keyframes attained { 0%, 18% { opacity: 0; } 24%, 90% { opacity: 1; } 100% { opacity: 0; } }
+  </style>
+  
+  <rect x="6" y="6" width="1188" height="328" rx="4" fill="#07060A"/>
+  <rect x="12" y="12" width="1176" height="316" fill="none" stroke="#D9B45A" stroke-opacity=".55"/>
+  <rect x="18" y="18" width="1164" height="304" fill="none" stroke="#D9B45A" stroke-opacity=".18"/>
+  <path d="M12 38V12H38" fill="none" stroke="#D9B45A" stroke-width="1.6"/><path d="M18 26V18H26" fill="none" stroke="#D9B45A" stroke-opacity=".6"/><circle cx="12" cy="12" r="3" fill="#D9B45A"/><path d="M1188 38V12H1162" fill="none" stroke="#D9B45A" stroke-width="1.6"/><path d="M1182 26V18H1174" fill="none" stroke="#D9B45A" stroke-opacity=".6"/><circle cx="1188" cy="12" r="3" fill="#D9B45A"/><path d="M12 302V328H38" fill="none" stroke="#D9B45A" stroke-width="1.6"/><path d="M18 314V322H26" fill="none" stroke="#D9B45A" stroke-opacity=".6"/><circle cx="12" cy="328" r="3" fill="#D9B45A"/><path d="M1188 302V328H1162" fill="none" stroke="#D9B45A" stroke-width="1.6"/><path d="M1182 314V322H1174" fill="none" stroke="#D9B45A" stroke-opacity=".6"/><circle cx="1188" cy="328" r="3" fill="#D9B45A"/>
+  <text x="44" y="58" fill="url(#goldText)" font-size="22" font-weight="700" letter-spacing="8">CHRONICLE</text>
+  <text x="1156" y="58" fill="#8C8273" font-size="13" letter-spacing="4" text-anchor="end">THE WAY OF THE CRAFT</text>
+  <path d="M40 70H1160" stroke="url(#rule)"/>
+  
+  <g>
+    <rect x="44" y="90" width="356" height="220" fill="#0E0C13" stroke="#D9B45A" stroke-opacity=".4"/>
+    <path d="M44 104V90H58" fill="none" stroke="#D9B45A" stroke-width="1.6"/><path d="M50 104V96H58" fill="none" stroke="#D9B45A" stroke-opacity=".6"/><circle cx="44" cy="90" r="3" fill="#D9B45A"/><path d="M400 104V90H386" fill="none" stroke="#D9B45A" stroke-width="1.6"/><path d="M394 104V96H386" fill="none" stroke="#D9B45A" stroke-opacity=".6"/><circle cx="400" cy="90" r="3" fill="#D9B45A"/><path d="M44 296V310H58" fill="none" stroke="#D9B45A" stroke-width="1.6"/><path d="M50 296V304H58" fill="none" stroke="#D9B45A" stroke-opacity=".6"/><circle cx="44" cy="310" r="3" fill="#D9B45A"/><path d="M400 296V310H386" fill="none" stroke="#D9B45A" stroke-width="1.6"/><path d="M394 296V304H386" fill="none" stroke="#D9B45A" stroke-opacity=".6"/><circle cx="400" cy="310" r="3" fill="#D9B45A"/>
+    <text x="72" y="146" fill="url(#goldText)" font-size="40" font-weight="700">I</text>
+    <text x="144" y="140" fill="#F3E2A9" font-size="22" font-weight="700" letter-spacing="4">UNDERSTAND</text>
+    <g transform="translate(366 130)">
+      <rect x="-5" y="0" width="10" height="20" fill="#CFC2A3"/>
+      <ellipse class="flicker" cx="0" cy="-8" rx="5" ry="10" fill="#FF8A3D" filter="url(#glow)" style="animation-delay:-0.0s"/>
+      <ellipse cx="0" cy="-5" rx="2" ry="5" fill="#FFF1C1"/>
+    </g>
+    <path d="M72 166H372" stroke="url(#rule)"/>
+    <text x="72" y="200" fill="#E8DFC8" font-size="15" font-style="italic">Start with the user, the problem,</text><text x="72" y="224" fill="#E8DFC8" font-size="15" font-style="italic">and the outcome—not the framework.</text>
+    <text x="72" y="268" fill="#8C8273" font-size="12" letter-spacing="3">GRANTS <tspan fill="#D9B45A">CLARITY</tspan></text>
+    <rect x="72" y="282" width="300" height="4" fill="#1C1824"/>
+    <rect class="prog" x="72" y="282" width="300" height="4" fill="#D9B45A" filter="url(#soft)" style="animation-delay:0.0s"/>
+    <text class="attained" x="372" y="268" fill="#F3E2A9" font-size="12" letter-spacing="3" text-anchor="end" style="animation-delay:0.0s">✦ ATTAINED</text>
+  </g>
+  <g>
+    <rect x="426" y="90" width="356" height="220" fill="#0E0C13" stroke="#D9B45A" stroke-opacity=".4"/>
+    <path d="M426 104V90H440" fill="none" stroke="#D9B45A" stroke-width="1.6"/><path d="M432 104V96H440" fill="none" stroke="#D9B45A" stroke-opacity=".6"/><circle cx="426" cy="90" r="3" fill="#D9B45A"/><path d="M782 104V90H768" fill="none" stroke="#D9B45A" stroke-width="1.6"/><path d="M776 104V96H768" fill="none" stroke="#D9B45A" stroke-opacity=".6"/><circle cx="782" cy="90" r="3" fill="#D9B45A"/><path d="M426 296V310H440" fill="none" stroke="#D9B45A" stroke-width="1.6"/><path d="M432 296V304H440" fill="none" stroke="#D9B45A" stroke-opacity=".6"/><circle cx="426" cy="310" r="3" fill="#D9B45A"/><path d="M782 296V310H768" fill="none" stroke="#D9B45A" stroke-width="1.6"/><path d="M776 296V304H768" fill="none" stroke="#D9B45A" stroke-opacity=".6"/><circle cx="782" cy="310" r="3" fill="#D9B45A"/>
+    <text x="454" y="146" fill="url(#goldText)" font-size="40" font-weight="700">II</text>
+    <text x="526" y="140" fill="#F3E2A9" font-size="22" font-weight="700" letter-spacing="4">BUILD</text>
+    <g transform="translate(748 130)">
+      <rect x="-5" y="0" width="10" height="20" fill="#CFC2A3"/>
+      <ellipse class="flicker" cx="0" cy="-8" rx="5" ry="10" fill="#FF8A3D" filter="url(#glow)" style="animation-delay:-0.5s"/>
+      <ellipse cx="0" cy="-5" rx="2" ry="5" fill="#FFF1C1"/>
+    </g>
+    <path d="M454 166H754" stroke="url(#rule)"/>
+    <text x="454" y="200" fill="#E8DFC8" font-size="15" font-style="italic">Ship clean, testable code through</text><text x="454" y="224" fill="#E8DFC8" font-size="15" font-style="italic">small and deliberate iterations.</text>
+    <text x="454" y="268" fill="#8C8273" font-size="12" letter-spacing="3">GRANTS <tspan fill="#D9B45A">STABILITY</tspan></text>
+    <rect x="454" y="282" width="300" height="4" fill="#1C1824"/>
+    <rect class="prog" x="454" y="282" width="300" height="4" fill="#D9B45A" filter="url(#soft)" style="animation-delay:1.8s"/>
+    <text class="attained" x="754" y="268" fill="#F3E2A9" font-size="12" letter-spacing="3" text-anchor="end" style="animation-delay:1.8s">✦ ATTAINED</text>
+  </g>
+  <g>
+    <rect x="808" y="90" width="356" height="220" fill="#0E0C13" stroke="#D9B45A" stroke-opacity=".4"/>
+    <path d="M808 104V90H822" fill="none" stroke="#D9B45A" stroke-width="1.6"/><path d="M814 104V96H822" fill="none" stroke="#D9B45A" stroke-opacity=".6"/><circle cx="808" cy="90" r="3" fill="#D9B45A"/><path d="M1164 104V90H1150" fill="none" stroke="#D9B45A" stroke-width="1.6"/><path d="M1158 104V96H1150" fill="none" stroke="#D9B45A" stroke-opacity=".6"/><circle cx="1164" cy="90" r="3" fill="#D9B45A"/><path d="M808 296V310H822" fill="none" stroke="#D9B45A" stroke-width="1.6"/><path d="M814 296V304H822" fill="none" stroke="#D9B45A" stroke-opacity=".6"/><circle cx="808" cy="310" r="3" fill="#D9B45A"/><path d="M1164 296V310H1150" fill="none" stroke="#D9B45A" stroke-width="1.6"/><path d="M1158 296V304H1150" fill="none" stroke="#D9B45A" stroke-opacity=".6"/><circle cx="1164" cy="310" r="3" fill="#D9B45A"/>
+    <text x="836" y="146" fill="url(#goldText)" font-size="40" font-weight="700">III</text>
+    <text x="908" y="140" fill="#F3E2A9" font-size="22" font-weight="700" letter-spacing="4">IMPROVE</text>
+    <g transform="translate(1130 130)">
+      <rect x="-5" y="0" width="10" height="20" fill="#CFC2A3"/>
+      <ellipse class="flicker" cx="0" cy="-8" rx="5" ry="10" fill="#FF8A3D" filter="url(#glow)" style="animation-delay:-1.0s"/>
+      <ellipse cx="0" cy="-5" rx="2" ry="5" fill="#FFF1C1"/>
+    </g>
+    <path d="M836 166H1136" stroke="url(#rule)"/>
+    <text x="836" y="200" fill="#E8DFC8" font-size="15" font-style="italic">Measure, learn, and refine until</text><text x="836" y="224" fill="#E8DFC8" font-size="15" font-style="italic">the experience feels effortless.</text>
+    <text x="836" y="268" fill="#8C8273" font-size="12" letter-spacing="3">GRANTS <tspan fill="#D9B45A">GRACE</tspan></text>
+    <rect x="836" y="282" width="300" height="4" fill="#1C1824"/>
+    <rect class="prog" x="836" y="282" width="300" height="4" fill="#D9B45A" filter="url(#soft)" style="animation-delay:3.6s"/>
+    <text class="attained" x="1136" y="268" fill="#F3E2A9" font-size="12" letter-spacing="3" text-anchor="end" style="animation-delay:3.6s">✦ ATTAINED</text>
+  </g>
+  <rect width="1200" height="340" filter="url(#grain)"/>
+</svg>
