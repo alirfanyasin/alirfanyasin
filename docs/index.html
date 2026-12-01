@@ -1,0 +1,484 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Irfan Yasin · Stack Runner 3D</title>
+  <meta name="description" content="A tiny Three.js arcade game: fly through a synthwave world and collect Irfan Yasin's tech stack while dodging bugs." />
+  <style>
+    :root { --bg:#0D0221; --lime:#C6FF4A; --pink:#FF2E88; --cyan:#00E5FF; --yellow:#FFD23F; --dim:#8A7FB0; }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body { height: 100%; background: var(--bg); overflow: hidden; color: #fff;
+      font-family: "Courier New", Courier, monospace; user-select: none; -webkit-user-select: none; }
+    canvas { display: block; width: 100vw; height: 100vh; touch-action: none; }
+    .scan { position: fixed; inset: 0; pointer-events: none;
+      background: repeating-linear-gradient(to bottom, rgba(0,0,0,.18) 0 1px, transparent 1px 4px); }
+    .vignette { position: fixed; inset: 0; pointer-events: none;
+      background: radial-gradient(ellipse at center, transparent 55%, rgba(0,0,0,.7) 100%); }
+    #hud { position: fixed; top: 0; left: 0; right: 0; display: flex; justify-content: space-between;
+      padding: 18px 24px; font-weight: 900; letter-spacing: 3px; font-size: 18px; pointer-events: none;
+      text-shadow: 0 0 8px currentColor; opacity: 0; transition: opacity .3s; }
+    #hud.on { opacity: 1; }
+    #hud .k { color: var(--pink); margin-right: 8px; }
+    #hp { color: var(--pink); }
+    #toast { position: fixed; top: 22%; left: 50%; transform: translateX(-50%); font-size: 26px; font-weight: 900;
+      letter-spacing: 4px; pointer-events: none; text-shadow: 0 0 12px currentColor; white-space: nowrap; }
+    #toast.show { animation: toast 1s ease-out forwards; }
+    @keyframes toast { 0% { opacity: 0; transform: translate(-50%, 20px) scale(.8); } 15% { opacity: 1; transform: translate(-50%, 0) scale(1.1); }
+      70% { opacity: 1; transform: translate(-50%, -10px) scale(1); } 100% { opacity: 0; transform: translate(-50%, -30px); } }
+    #flash { position: fixed; inset: 0; background: var(--pink); opacity: 0; pointer-events: none; transition: opacity .25s; }
+    .screen { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center;
+      text-align: center; gap: 18px; padding: 24px; background: radial-gradient(ellipse at center, rgba(13,2,33,.35), rgba(13,2,33,.85)); }
+    .screen.hidden { display: none; }
+    .title { font-size: clamp(36px, 8vw, 92px); font-weight: 900; letter-spacing: .12em; color: var(--lime);
+      text-shadow: -4px 0 var(--pink), 4px 0 var(--cyan), 0 0 24px var(--lime); }
+    .sub { color: #fff; letter-spacing: .4em; font-size: clamp(12px, 2vw, 20px); font-weight: 700; }
+    .hint { color: var(--dim); letter-spacing: .15em; font-size: 14px; line-height: 1.9; }
+    .hint b { color: var(--cyan); }
+    .btn { margin-top: 10px; background: transparent; border: 3px solid var(--yellow); color: var(--yellow);
+      font: 900 22px "Courier New", monospace; letter-spacing: .3em; padding: 14px 28px; cursor: pointer;
+      text-shadow: 0 0 10px var(--yellow); box-shadow: 0 0 18px rgba(255,210,63,.35), inset 0 0 18px rgba(255,210,63,.15);
+      animation: blink 1.1s steps(1, end) infinite; }
+    .btn:hover, .btn:focus-visible { background: var(--yellow); color: var(--bg); text-shadow: none; outline: none; animation: none; }
+    .link { color: var(--cyan); letter-spacing: .2em; font-weight: 700; text-decoration: none; border-bottom: 2px dashed var(--cyan); }
+    @keyframes blink { 0%, 55% { opacity: 1; } 56%, 100% { opacity: .25; } }
+    .big { font-size: clamp(28px, 6vw, 64px); font-weight: 900; color: var(--pink); letter-spacing: .15em; text-shadow: 0 0 20px var(--pink); }
+    #loot { max-width: 720px; display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; }
+    #loot span { border: 2px solid currentColor; padding: 4px 10px; font-weight: 900; font-size: 13px; letter-spacing: 2px; }
+    #err { color: var(--pink); }
+  </style>
+  <script type="importmap">
+    { "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    } }
+  </script>
+</head>
+<body>
+  <canvas id="c"></canvas>
+  <div id="flash"></div>
+  <div class="scan"></div>
+  <div class="vignette"></div>
+
+  <div id="hud">
+    <div><span class="k">SCORE</span><span id="score">000000</span></div>
+    <div><span class="k">LV</span><span id="lv">1</span></div>
+    <div id="hp">♥♥♥</div>
+    <div><span class="k">HI</span><span id="hi">000000</span></div>
+  </div>
+  <div id="toast"></div>
+
+  <section id="start" class="screen">
+    <div class="sub">PLAYER 1 · IRFAN YASIN</div>
+    <div class="title">STACK RUNNER</div>
+    <div class="hint">
+      Collect the <b>tech stack</b> cubes · Dodge the <span style="color:var(--pink)">bugs</span><br />
+      <b>← →</b> / <b>A D</b> · mouse · touch to steer
+    </div>
+    <button class="btn" id="play">▶ PRESS START</button>
+    <div class="hint" id="err"></div>
+  </section>
+
+  <section id="over" class="screen hidden">
+    <div class="big">GAME OVER</div>
+    <div class="sub">SCORE <span id="final" style="color:var(--lime)">0</span></div>
+    <div class="hint">LOOT COLLECTED</div>
+    <div id="loot"></div>
+    <button class="btn" id="again">▶ CONTINUE?</button>
+    <a class="link" href="https://github.com/alirfanyasin" target="_blank" rel="noopener">VISIT GITHUB PROFILE ↗</a>
+  </section>
+
+  <script type="module">
+    import * as THREE from "three";
+    import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+    import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+    import { UnrealBloomPass } from "three/addons/postprocessing/UnrealBloomPass.js";
+    import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
+
+    const TECH = [
+      ["HTML5", "#E34F26"], ["CSS3", "#663399"], ["JavaScript", "#F7DF1E"], ["TypeScript", "#3178C6"],
+      ["React", "#61DAFB"], ["Next.js", "#FFFFFF"], ["Tailwind", "#06B6D4"], ["Node.js", "#5FA04E"],
+      ["Express", "#FFFFFF"], ["PHP", "#777BB4"], ["Laravel", "#FF2D20"], ["PostgreSQL", "#4169E1"],
+      ["MySQL", "#4479A1"], ["MongoDB", "#47A248"], ["Git", "#F05032"], ["Docker", "#2496ED"],
+      ["Linux", "#FCC624"], ["Figma", "#F24E1E"], ["Postman", "#FF6C37"],
+    ];
+    const LANE = 6.5;
+
+    // ── renderer / scene ───────────────────────────
+    const canvas = document.getElementById("c");
+    const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.setSize(innerWidth, innerHeight);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0a0118);
+    scene.fog = new THREE.Fog(0x1b0638, 60, 260);
+
+    const camera = new THREE.PerspectiveCamera(62, innerWidth / innerHeight, 0.1, 600);
+    camera.position.set(0, 3.4, 9);
+    const camTarget = new THREE.Vector3(0, 1.6, -20);
+    camera.lookAt(camTarget);
+
+    scene.add(new THREE.AmbientLight(0x8866ff, 0.6));
+    const key = new THREE.DirectionalLight(0xffffff, 1.2);
+    key.position.set(4, 10, 6);
+    scene.add(key);
+
+    const composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    const bloom = new UnrealBloomPass(new THREE.Vector2(innerWidth, innerHeight), 0.7, 0.6, 0.2);
+    composer.addPass(bloom);
+    composer.addPass(new OutputPass());
+
+    // ── grid floor ───────────────────────────
+    function gridTexture() {
+      const s = 128, cv = document.createElement("canvas");
+      cv.width = cv.height = s;
+      const g = cv.getContext("2d");
+      g.fillStyle = "#0a0118"; g.fillRect(0, 0, s, s);
+      g.strokeStyle = "#ff2e88"; g.lineWidth = 4; g.shadowColor = "#ff2e88"; g.shadowBlur = 8;
+      g.strokeRect(0, 0, s, s);
+      const t = new THREE.CanvasTexture(cv);
+      t.wrapS = t.wrapT = THREE.RepeatWrapping;
+      t.repeat.set(40, 80);
+      t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      t.colorSpace = THREE.SRGBColorSpace;
+      return t;
+    }
+    const gridTex = gridTexture();
+    const floor = new THREE.Mesh(new THREE.PlaneGeometry(200, 400), new THREE.MeshBasicMaterial({ map: gridTex }));
+    floor.rotation.x = -Math.PI / 2;
+    floor.position.z = -150;
+    scene.add(floor);
+
+    // ── synthwave sun ───────────────────────────
+    const sunMat = new THREE.ShaderMaterial({
+      uniforms: { uTime: { value: 0 } },
+      fog: false,
+      transparent: true,
+      vertexShader: `varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }`,
+      fragmentShader: `
+        varying vec2 vUv; uniform float uTime;
+        void main(){
+          vec2 p = vUv - 0.5; if (length(p) > 0.5) discard;
+          vec3 col = mix(vec3(1.0,0.18,0.53), vec3(1.0,0.82,0.25), smoothstep(0.1, 0.9, vUv.y));
+          if (vUv.y < 0.55) {
+            float s = fract(vUv.y * 16.0 + uTime * 0.25);
+            if (s < (0.55 - vUv.y) * 1.6) discard;
+          }
+          gl_FragColor = vec4(col * 1.4, 1.0);
+        }`,
+    });
+    const sun = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), sunMat);
+    sun.position.set(0, 22, -260);
+    scene.add(sun);
+
+    // ── mountains ───────────────────────────
+    function mountainRange(side) {
+      const g = new THREE.Group();
+      for (let i = 0; i < 9; i++) {
+        const h = 10 + Math.random() * 22, r = 10 + Math.random() * 10;
+        const geo = new THREE.ConeGeometry(r, h, 4 + Math.floor(Math.random() * 3), 1);
+        const solid = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: 0x1a0b3d }));
+        const wire = new THREE.LineSegments(new THREE.EdgesGeometry(geo),
+          new THREE.LineBasicMaterial({ color: side < 0 ? 0xff2e88 : 0x00e5ff }));
+        const m = new THREE.Group(); m.add(solid, wire);
+        m.position.set(side * (28 + i * 9 + Math.random() * 6), h / 2 - 0.5, -110 - Math.random() * 80);
+        m.rotation.y = Math.random() * Math.PI;
+        g.add(m);
+      }
+      return g;
+    }
+    scene.add(mountainRange(-1), mountainRange(1));
+
+    // ── stars ───────────────────────────
+    {
+      const n = 1400, pos = new Float32Array(n * 3);
+      for (let i = 0; i < n; i++) {
+        pos[i * 3] = (Math.random() - 0.5) * 900;
+        pos[i * 3 + 1] = 15 + Math.random() * 260;
+        pos[i * 3 + 2] = -200 - Math.random() * 300;
+      }
+      const geo = new THREE.BufferGeometry();
+      geo.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+      scene.add(new THREE.Points(geo, new THREE.PointsMaterial({ color: 0xffffff, size: 1.3, fog: false })));
+    }
+
+    // ── player ship ───────────────────────────
+    const ship = new THREE.Group();
+    {
+      const hull = new THREE.Mesh(new THREE.ConeGeometry(0.55, 2.4, 4), new THREE.MeshStandardMaterial({
+        color: 0x111133, emissive: 0x00e5ff, emissiveIntensity: 0.35, metalness: 0.6, roughness: 0.3, flatShading: true }));
+      hull.rotation.x = -Math.PI / 2;
+      hull.rotation.y = Math.PI / 4;
+      const wingMat = new THREE.MeshStandardMaterial({ color: 0x220a44, emissive: 0xc6ff4a, emissiveIntensity: 0.25, flatShading: true });
+      const wings = new THREE.Mesh(new THREE.BoxGeometry(3, 0.08, 0.8), wingMat);
+      wings.position.z = 0.5;
+      const tipMat = new THREE.MeshBasicMaterial({ color: 0xc6ff4a });
+      const tipL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.3, 0.9), tipMat); tipL.position.set(-1.5, 0.1, 0.5);
+      const tipR = tipL.clone(); tipR.position.x = 1.5;
+      const engine = new THREE.Mesh(new THREE.SphereGeometry(0.32, 16, 12), new THREE.MeshBasicMaterial({ color: 0xff2e88 }));
+      engine.position.z = 1.2;
+      engine.name = "engine";
+      ship.add(hull, wings, tipL, tipR, engine);
+      const glow = new THREE.PointLight(0x00e5ff, 6, 12);
+      glow.position.set(0, 1, 0);
+      ship.add(glow);
+    }
+    ship.position.set(0, 1.1, 0);
+    scene.add(ship);
+
+    // engine trail
+    const TRAIL = 40;
+    const trailPos = new Float32Array(TRAIL * 3);
+    const trailGeo = new THREE.BufferGeometry();
+    trailGeo.setAttribute("position", new THREE.BufferAttribute(trailPos, 3));
+    const trail = new THREE.Points(trailGeo, new THREE.PointsMaterial({ color: 0xff2e88, size: 0.25, transparent: true, opacity: 0.8 }));
+    scene.add(trail);
+
+    // ── items ───────────────────────────
+    const texCache = new Map();
+    function techTexture(name, color) {
+      if (texCache.has(name)) return texCache.get(name);
+      const s = 256, cv = document.createElement("canvas");
+      cv.width = cv.height = s;
+      const g = cv.getContext("2d");
+      g.fillStyle = "#0D1117"; g.fillRect(0, 0, s, s);
+      g.strokeStyle = color; g.lineWidth = 14; g.strokeRect(7, 7, s - 14, s - 14);
+      g.fillStyle = color; g.textAlign = "center"; g.textBaseline = "middle";
+      let size = 64; g.font = `900 ${size}px "Courier New", monospace`;
+      while (g.measureText(name).width > s - 40 && size > 20) { size -= 2; g.font = `900 ${size}px "Courier New", monospace`; }
+      g.fillText(name, s / 2, s / 2 - 10);
+      g.font = `900 30px "Courier New", monospace`; g.fillStyle = "#C6FF4A";
+      g.fillText("+100", s / 2, s - 50);
+      const t = new THREE.CanvasTexture(cv);
+      t.colorSpace = THREE.SRGBColorSpace;
+      texCache.set(name, t);
+      return t;
+    }
+
+    const cubeGeo = new THREE.BoxGeometry(1.5, 1.5, 1.5);
+    const bugGeo = new THREE.IcosahedronGeometry(0.9, 0);
+    const bugMat = new THREE.MeshStandardMaterial({ color: 0x330011, emissive: 0xff2e88, emissiveIntensity: 0.9, flatShading: true });
+    const bugWireMat = new THREE.LineBasicMaterial({ color: 0xffd23f });
+
+    const items = [];
+    function spawn() {
+      const isBug = Math.random() < 0.28 + Math.min(state.level * 0.03, 0.2);
+      let obj;
+      if (isBug) {
+        obj = new THREE.Mesh(bugGeo, bugMat);
+        obj.add(new THREE.LineSegments(new THREE.EdgesGeometry(bugGeo), bugWireMat));
+        obj.userData = { type: "bug" };
+      } else {
+        const [name, color] = TECH[Math.floor(Math.random() * TECH.length)];
+        obj = new THREE.Mesh(cubeGeo, new THREE.MeshBasicMaterial({ map: techTexture(name, color) }));
+        obj.userData = { type: "tech", name, color };
+      }
+      obj.position.set((Math.random() * 2 - 1) * LANE, 1.2, -150);
+      obj.userData.spin = (Math.random() * 2 - 1) * 2;
+      scene.add(obj);
+      items.push(obj);
+    }
+    function removeItem(i) {
+      const o = items[i];
+      scene.remove(o);
+      if (o.userData.type === "tech") o.material.dispose();
+      items.splice(i, 1);
+    }
+
+    // ── particles ───────────────────────────
+    const bursts = [];
+    const sparkGeo = new THREE.BoxGeometry(0.18, 0.18, 0.18);
+    function burst(pos, color, n = 18) {
+      for (let i = 0; i < n; i++) {
+        const m = new THREE.Mesh(sparkGeo, new THREE.MeshBasicMaterial({ color, transparent: true }));
+        m.position.copy(pos);
+        m.userData.v = new THREE.Vector3((Math.random() - 0.5) * 12, Math.random() * 8, (Math.random() - 0.5) * 12);
+        m.userData.life = 0.7;
+        scene.add(m);
+        bursts.push(m);
+      }
+    }
+
+    // ── UI ───────────────────────────
+    const $ = (id) => document.getElementById(id);
+    const pad = (n) => String(n).padStart(6, "0");
+    let toastTimer;
+    function toast(msg, color = "#C6FF4A") {
+      const t = $("toast");
+      t.textContent = msg; t.style.color = color;
+      t.classList.remove("show"); void t.offsetWidth; t.classList.add("show");
+      clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 1000);
+    }
+    function flash() { $("flash").style.opacity = 0.45; setTimeout(() => ($("flash").style.opacity = 0), 120); }
+
+    // ── state ───────────────────────────
+    const state = { playing: false, score: 0, hp: 3, level: 1, speed: 38, spawnT: 0, shake: 0, loot: new Map(),
+      hi: Number(localStorage.getItem("stackrunner-hi") || 0) };
+    $("hi").textContent = pad(state.hi);
+
+    function updateHud() {
+      $("score").textContent = pad(state.score);
+      $("lv").textContent = state.level;
+      $("hp").textContent = "♥".repeat(state.hp) + "♡".repeat(Math.max(0, 3 - state.hp));
+    }
+
+    function start() {
+      while (items.length) removeItem(0);
+      Object.assign(state, { playing: true, score: 0, hp: 3, level: 1, speed: 38, spawnT: 0.5 });
+      state.loot = new Map();
+      ship.position.x = 0; input.target = 0;
+      $("start").classList.add("hidden"); $("over").classList.add("hidden"); $("hud").classList.add("on");
+      updateHud();
+      toast("READY? GO!", "#FFD23F");
+    }
+
+    function gameOver() {
+      state.playing = false;
+      if (state.score > state.hi) {
+        state.hi = state.score;
+        localStorage.setItem("stackrunner-hi", state.hi);
+        $("hi").textContent = pad(state.hi);
+      }
+      $("final").textContent = state.score;
+      $("loot").innerHTML = state.loot.size
+        ? [...state.loot].map(([n, { color, count }]) => `<span style="color:${color}">${n} ×${count}</span>`).join("")
+        : `<span style="color:#8A7FB0">NOTHING… TRY AGAIN!</span>`;
+      $("over").classList.remove("hidden");
+      $("again").focus();
+    }
+
+    // ── input ───────────────────────────
+    const input = { left: false, right: false, target: null };
+    addEventListener("keydown", (e) => {
+      if (["ArrowLeft", "a", "A"].includes(e.key)) input.left = true;
+      if (["ArrowRight", "d", "D"].includes(e.key)) input.right = true;
+      if ((e.key === "Enter" || e.key === " ") && !state.playing) { e.preventDefault(); start(); }
+    });
+    addEventListener("keyup", (e) => {
+      if (["ArrowLeft", "a", "A"].includes(e.key)) input.left = false;
+      if (["ArrowRight", "d", "D"].includes(e.key)) input.right = false;
+    });
+    const pointer = (e) => { input.target = ((e.clientX / innerWidth) * 2 - 1) * LANE * 1.15; };
+    canvas.addEventListener("pointermove", pointer);
+    canvas.addEventListener("pointerdown", pointer);
+    $("play").addEventListener("click", start);
+    $("again").addEventListener("click", start);
+
+    // ── loop ───────────────────────────
+    const clock = new THREE.Clock();
+    let t = 0, trailHead = 0;
+
+    function tick() {
+      const dt = Math.min(clock.getDelta(), 0.05);
+      t += dt;
+      const speed = state.playing ? state.speed : 22;
+
+      gridTex.offset.y += (speed * dt) / 5;
+      sunMat.uniforms.uTime.value = t;
+
+      // steer
+      if (state.playing) {
+        if (input.left || input.right) {
+          input.target = null;
+          ship.position.x += ((input.right ? 1 : 0) - (input.left ? 1 : 0)) * 14 * dt;
+        } else if (input.target !== null) {
+          ship.position.x += (input.target - ship.position.x) * Math.min(1, dt * 8);
+        }
+      } else {
+        ship.position.x = Math.sin(t * 0.9) * LANE * 0.6; // attract mode
+      }
+      const prevX = ship.userData.prevX ?? ship.position.x;
+      ship.position.x = THREE.MathUtils.clamp(ship.position.x, -LANE, LANE);
+      const vx = (ship.position.x - prevX) / Math.max(dt, 1e-3);
+      ship.userData.prevX = ship.position.x;
+      ship.rotation.z = THREE.MathUtils.lerp(ship.rotation.z, -vx * 0.05, 0.15);
+      ship.position.y = 1.1 + Math.sin(t * 3) * 0.12;
+      ship.getObjectByName("engine").scale.setScalar(1 + Math.sin(t * 30) * 0.15);
+
+      // trail
+      trailHead = (trailHead + 1) % TRAIL;
+      trailPos[trailHead * 3] = ship.position.x + (Math.random() - 0.5) * 0.2;
+      trailPos[trailHead * 3 + 1] = ship.position.y;
+      trailPos[trailHead * 3 + 2] = ship.position.z + 1.4;
+      for (let i = 0; i < TRAIL; i++) if (i !== trailHead) trailPos[i * 3 + 2] += speed * dt * 0.35;
+      trailGeo.attributes.position.needsUpdate = true;
+
+      // spawn & move items
+      if (state.playing) {
+        state.spawnT -= dt;
+        if (state.spawnT <= 0) { spawn(); state.spawnT = Math.max(0.28, 0.75 - state.level * 0.05) * (0.6 + Math.random() * 0.8); }
+      }
+      for (let i = items.length - 1; i >= 0; i--) {
+        const o = items[i];
+        o.position.z += speed * dt;
+        o.rotation.x += o.userData.spin * dt;
+        o.rotation.y += o.userData.spin * dt * 1.3;
+        if (o.userData.type === "tech") o.position.y = 1.2 + Math.sin(t * 2 + i) * 0.25;
+
+        if (state.playing && Math.abs(o.position.z - ship.position.z) < 1.3 && Math.abs(o.position.x - ship.position.x) < 1.6) {
+          if (o.userData.type === "tech") {
+            state.score += 100;
+            const l = state.loot.get(o.userData.name) || { color: o.userData.color, count: 0 };
+            l.count++; state.loot.set(o.userData.name, l);
+            burst(o.position, o.userData.color);
+            toast(`+100 ${o.userData.name}`, o.userData.color);
+            const newLevel = 1 + Math.floor(state.score / 1000);
+            if (newLevel > state.level) {
+              state.level = newLevel; state.speed += 6;
+              setTimeout(() => toast(`LEVEL UP! LV.${newLevel}`, "#FFD23F"), 450);
+            }
+          } else {
+            state.hp--; state.shake = 0.35;
+            burst(o.position, 0xff2e88, 26);
+            flash();
+            toast(state.hp > 0 ? "BUG HIT! -1 ♥" : "FATAL ERROR", "#FF2E88");
+            if (state.hp <= 0) { removeItem(i); updateHud(); gameOver(); continue; }
+          }
+          removeItem(i); updateHud();
+          continue;
+        }
+        if (o.position.z > 12) removeItem(i);
+      }
+
+      // particles
+      for (let i = bursts.length - 1; i >= 0; i--) {
+        const p = bursts[i];
+        p.userData.life -= dt;
+        p.userData.v.y -= 18 * dt;
+        p.position.addScaledVector(p.userData.v, dt);
+        p.material.opacity = Math.max(0, p.userData.life / 0.7);
+        if (p.userData.life <= 0) { scene.remove(p); p.material.dispose(); bursts.splice(i, 1); }
+      }
+
+      // camera
+      state.shake = Math.max(0, state.shake - dt);
+      const sh = state.shake * 1.2;
+      camera.position.x = THREE.MathUtils.lerp(camera.position.x, ship.position.x * 0.35, 0.08) + (Math.random() - 0.5) * sh;
+      camera.position.y = 3.4 + (Math.random() - 0.5) * sh;
+      camTarget.x = ship.position.x * 0.2;
+      camera.lookAt(camTarget);
+
+      composer.render();
+      requestAnimationFrame(tick);
+    }
+
+    addEventListener("resize", () => {
+      camera.aspect = innerWidth / innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(innerWidth, innerHeight);
+      composer.setSize(innerWidth, innerHeight);
+    });
+
+    updateHud();
+    tick();
+  </script>
+  <script>
+    // Friendly message if WebGL / CDN modules are unavailable.
+    setTimeout(() => {
+      if (!window.WebGLRenderingContext) document.getElementById("err").textContent = "Your browser does not support WebGL.";
+    }, 1500);
+  </script>
+</body>
+</html>
