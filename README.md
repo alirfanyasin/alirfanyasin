@@ -1,6 +1,6 @@
 <div align="center">
   <a href="https://alirfanyasin.github.io/alirfanyasin/">
-    <img src="./assets/hero.svg" width="100%" alt="IRFAN YASIN · Fullstack Developer · click to launch the 3D orbit" />
+    <img src="./assets/hero.webp" width="100%" alt="IRFAN YASIN · Fullstack Developer. A spaceship climbs over the night side of Earth into the sunrise. Click to launch the 3D orbit." />
   </a>
 </div>
 
