@@ -1,8 +1,8 @@
-// Generates the animated dark-fantasy SVGs used in README.md.
+// Generates the animated "ORBIT" (neon deep-space) SVGs used in README.md.
 // Run:  node scripts/build-svg.mjs
-// Edit the PROFILE object below to change names, stats, and chronicle entries.
+// Edit the PROFILE object below to change names, stats, and flight-plan entries.
 
-import { mkdirSync, writeFileSync, rmSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -11,45 +11,61 @@ mkdirSync(OUT, { recursive: true });
 
 // ───────────────────────── profile data ─────────────────────────
 const PROFILE = {
-  name: "Irfan Yasin",
-  role: "FULLSTACK DEVELOPER",
-  level: 99,
+  name: "IRFAN YASIN",
+  displayName: "Irfan Yasin",
   className: "Fullstack Developer",
-  covenant: "Open Source",
-  status: "Open to collaboration",
-  quote: "“Turn ideas into useful digital products.”",
+  roles: ["Fullstack Developer", "Interface Crafter", "API Architect", "Open-source Explorer"],
+  tagline: "Building web products end to end, from pixel to pipeline.",
+  status: "OPEN TO COLLABORATION",
+  quote: ["“Turn ideas into useful", "digital products.”"],
   bars: [
-    { label: "HP", sub: "Coffee", pct: 0.92, from: "#7A1C1C", to: "#E04A3A", note: "∞ / ∞" },
-    { label: "FP", sub: "Creativity", pct: 0.84, from: "#1F3C8A", to: "#5B8CFF", note: "840 / 1000" },
-    { label: "SP", sub: "Focus", pct: 0.76, from: "#2E5E2A", to: "#7DCB63", note: "760 / 1000" },
+    { label: "FUEL", sub: "coffee", pct: 0.92, from: "#F472B6", to: "#FBBF24", note: "∞" },
+    { label: "THRUST", sub: "creativity", pct: 0.84, from: "#A78BFA", to: "#F472B6", note: "84%" },
+    { label: "SIGNAL", sub: "focus", pct: 0.78, from: "#5EEAD4", to: "#A78BFA", note: "78%" },
   ],
-  // [name, value 1–99]
+  stats: [
+    ["LEVEL", "99"],
+    ["CLASS", "Fullstack"],
+    ["ALLIANCE", "Open Source"],
+    ["MODE", "Ship & Iterate"],
+  ],
+  // [name, value 0–100]
   attributes: [
-    ["Frontend", 45],
-    ["Backend", 40],
-    ["Database", 35],
-    ["DevOps", 30],
-    ["UI / UX", 35],
-    ["Problem Solving", 45],
+    ["Frontend", 90],
+    ["Backend", 82],
+    ["Database", 72],
+    ["DevOps", 62],
+    ["UI / UX", 74],
+    ["Problem Solving", 92],
   ],
-  chronicle: [
-    { title: "Understand", lines: ["Start with the user, the problem,", "and the outcome—not the framework."], grant: "Clarity" },
-    { title: "Build", lines: ["Ship clean, testable code through", "small and deliberate iterations."], grant: "Stability" },
-    { title: "Improve", lines: ["Measure, learn, and refine until", "the experience feels effortless."], grant: "Grace" },
+  flight: [
+    { title: "UNDERSTAND", lines: ["Start with the user, the problem,", "and the outcome, not the framework."], gain: "+ CLARITY" },
+    { title: "BUILD", lines: ["Ship clean, testable code through", "small and deliberate iterations."], gain: "+ STABILITY" },
+    { title: "IMPROVE", lines: ["Measure, learn, and refine until", "the experience feels effortless."], gain: "+ GRACE" },
+  ],
+  nav: [
+    { id: "about", label: "ABOUT", sub: "01 · dossier", color: "#5EEAD4" },
+    { id: "stack", label: "STACK", sub: "02 · arsenal", color: "#A78BFA" },
+    { id: "projects", label: "PROJECTS", sub: "04 · live repos", color: "#FBBF24" },
+    { id: "contact", label: "CONTACT", sub: "05 · open channel", color: "#60A5FA" },
   ],
 };
 
 // ───────────────────────── shared bits ─────────────────────────
 const C = {
-  bg: "#07060A",
-  panel: "#0E0C13",
-  gold: "#D9B45A",
-  pale: "#F3E2A9",
-  ember: "#FF8A3D",
-  ash: "#8C8273",
-  text: "#E8DFC8",
+  bg: "#05060F",
+  panel: "#0A0D1F",
+  line: "#1E2547",
+  aqua: "#5EEAD4",
+  violet: "#A78BFA",
+  pink: "#F472B6",
+  amber: "#FBBF24",
+  sky: "#60A5FA",
+  text: "#E6E9F5",
+  dim: "#7C84A8",
 };
-const SERIF = `'Cinzel','Trajan Pro','Times New Roman',Georgia,serif`;
+const SANS = `'Segoe UI','Helvetica Neue',Helvetica,Arial,sans-serif`;
+const MONO = `'JetBrains Mono','SFMono-Regular',Consolas,'Liberation Mono',Menlo,monospace`;
 
 function rng(seed) {
   return () => {
@@ -61,392 +77,453 @@ function rng(seed) {
   };
 }
 const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const f = (n) => +n.toFixed(2);
 
-const defs = () => `
-    <filter id="glow" x="-30%" y="-80%" width="160%" height="260%">
-      <feGaussianBlur stdDeviation="5" result="b"/>
+const defs = (W) => `
+    <filter id="glow" x="-40%" y="-80%" width="180%" height="260%">
+      <feGaussianBlur stdDeviation="4" result="b"/>
       <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
-    <filter id="soft" x="-30%" y="-80%" width="160%" height="260%">
-      <feGaussianBlur stdDeviation="2" result="b"/>
+    <filter id="soft" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="1.4" result="b"/>
       <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
     </filter>
-    <filter id="blur12" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="12"/></filter>
-    <filter id="grain" x="0" y="0" width="100%" height="100%">
-      <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" stitchTiles="stitch"/>
-      <feColorMatrix values="0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 .06 0"/>
-    </filter>
-    <linearGradient id="goldText" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#FFF4CF"/>
-      <stop offset=".5" stop-color="${C.gold}"/>
-      <stop offset="1" stop-color="#8C6A28"/>
+    <filter id="haze" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="60"/></filter>
+    <filter id="blur8" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>
+    <linearGradient id="neon" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="${W / 2}" y2="0" spreadMethod="reflect">
+      <stop offset="0" stop-color="${C.aqua}"/>
+      <stop offset=".5" stop-color="${C.violet}"/>
+      <stop offset="1" stop-color="${C.pink}"/>
+      <animateTransform attributeName="gradientTransform" type="translate" from="0 0" to="${W} 0" dur="9s" repeatCount="indefinite"/>
     </linearGradient>
     <linearGradient id="rule" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="${C.gold}" stop-opacity="0"/>
-      <stop offset=".5" stop-color="${C.gold}" stop-opacity=".9"/>
-      <stop offset="1" stop-color="${C.gold}" stop-opacity="0"/>
+      <stop offset="0" stop-color="${C.aqua}" stop-opacity="0"/>
+      <stop offset=".5" stop-color="${C.violet}" stop-opacity=".9"/>
+      <stop offset="1" stop-color="${C.pink}" stop-opacity="0"/>
     </linearGradient>
-    <radialGradient id="vignette" cx="50%" cy="50%" r="72%">
-      <stop offset="55%" stop-color="#000" stop-opacity="0"/>
-      <stop offset="100%" stop-color="#000" stop-opacity=".8"/>
+    <pattern id="scan" width="4" height="4" patternUnits="userSpaceOnUse">
+      <rect width="4" height="1" fill="#fff" opacity=".025"/>
+    </pattern>
+    <radialGradient id="vignette" cx="50%" cy="50%" r="75%">
+      <stop offset="60%" stop-color="#000" stop-opacity="0"/>
+      <stop offset="100%" stop-color="#000" stop-opacity=".7"/>
     </radialGradient>`;
 
 const baseCss = `
-    text { font-family: ${SERIF}; }
-    .fadePulse { animation: fadePulse 3.2s ease-in-out infinite; }
-    @keyframes fadePulse { 0%, 100% { opacity: .25; } 50% { opacity: 1; } }
-    .breathe { animation: breathe 4s ease-in-out infinite; }
-    @keyframes breathe { 0%, 100% { opacity: .7; } 50% { opacity: 1; } }
-    .spin { animation: spin 90s linear infinite; }
-    .spinR { animation: spin 60s linear infinite reverse; }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    .flicker { animation: flicker 1.7s ease-in-out infinite; }
-    @keyframes flicker { 0%, 100% { opacity: 1; } 20% { opacity: .55; } 35% { opacity: .9; } 60% { opacity: .65; } 80% { opacity: .95; } }
-    .ember1 { animation: rise1 7s linear infinite; }
-    .ember2 { animation: rise2 9s linear infinite; }
-    @keyframes rise1 { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: 1; } 100% { transform: translate(40px, -330px); opacity: 0; } }
-    @keyframes rise2 { 0% { transform: translate(0, 0); opacity: 0; } 10% { opacity: .9; } 100% { transform: translate(-35px, -300px); opacity: 0; } }`;
+    .sans { font-family: ${SANS}; }
+    .mono { font-family: ${MONO}; }
+    .tw { animation: tw 3s ease-in-out infinite; }
+    @keyframes tw { 0%, 100% { opacity: .15; } 50% { opacity: 1; } }
+    .blink { animation: blink 1.1s steps(2, start) infinite; }
+    @keyframes blink { to { visibility: hidden; } }
+    .pulse { animation: pulse 2.4s ease-in-out infinite; }
+    @keyframes pulse { 0%, 100% { opacity: .45; } 50% { opacity: 1; } }
+    .drift1 { animation: drift1 22s ease-in-out infinite alternate; }
+    .drift2 { animation: drift2 28s ease-in-out infinite alternate; }
+    @keyframes drift1 { from { transform: translate(0, 0); } to { transform: translate(120px, 30px); } }
+    @keyframes drift2 { from { transform: translate(0, 0); } to { transform: translate(-140px, -24px); } }
+    .shoot { animation: shoot 9s ease-in infinite; opacity: 0; }
+    @keyframes shoot { 0% { transform: translate(0, 0); opacity: 0; } 2% { opacity: 1; } 9% { transform: translate(520px, 210px); opacity: 0; } 100% { transform: translate(520px, 210px); opacity: 0; } }`;
 
-function embers(seed, n, x0, x1, y0, y1) {
+function stars(seed, n, W, H) {
   const r = rng(seed);
+  const tints = ["#FFFFFF", "#FFFFFF", "#FFFFFF", C.aqua, C.violet, C.pink];
   return Array.from({ length: n }, () => {
-    const x = (x0 + r() * (x1 - x0)).toFixed(1), y = (y0 + r() * (y1 - y0)).toFixed(1);
-    const rad = (0.8 + r() * 1.8).toFixed(2);
-    const cls = r() > 0.5 ? "ember1" : "ember2";
-    const dur = (5 + r() * 6).toFixed(2), delay = (r() * 10).toFixed(2);
-    const col = r() > 0.35 ? C.ember : C.pale;
-    return `<circle class="${cls}" cx="${x}" cy="${y}" r="${rad}" fill="${col}" filter="url(#soft)" style="animation-duration:${dur}s;animation-delay:-${delay}s"/>`;
+    const x = f(r() * W), y = f(r() * H), rad = f(0.35 + r() * r() * 1.5);
+    const dur = f(2 + r() * 4), delay = f(r() * 6);
+    const col = tints[Math.floor(r() * tints.length)];
+    return `<circle class="tw" cx="${x}" cy="${y}" r="${rad}" fill="${col}" style="animation-duration:${dur}s;animation-delay:-${delay}s"/>`;
   }).join("");
 }
 
-/** Ornamental divider: line — ◆ — line, centred on cx. */
-const ornament = (cx, y, half) => `
-  <g>
-    <path d="M${cx - half} ${y}H${cx - 14}M${cx + 14} ${y}H${cx + half}" stroke="url(#rule)" stroke-width="1.2"/>
-    <path d="M${cx} ${y - 7}L${cx + 7} ${y}L${cx} ${y + 7}L${cx - 7} ${y}Z" fill="none" stroke="${C.gold}" stroke-width="1.2"/>
-    <circle cx="${cx}" cy="${y}" r="2" fill="${C.gold}"/>
-  </g>`;
+const nebula = (W, H) => `
+    <g filter="url(#haze)" opacity=".55">
+      <ellipse class="drift1" cx="${W * 0.25}" cy="${H * 0.3}" rx="${W * 0.22}" ry="${H * 0.35}" fill="#4C1D95"/>
+      <ellipse class="drift2" cx="${W * 0.78}" cy="${H * 0.65}" rx="${W * 0.2}" ry="${H * 0.4}" fill="#0E7490"/>
+      <ellipse class="drift1" cx="${W * 0.6}" cy="${H * 0.1}" rx="${W * 0.16}" ry="${H * 0.22}" fill="#9D174D" opacity=".6"/>
+    </g>`;
 
-/** Ornate corner flourishes for a frame. */
-const corners = (x, y, w, h, s = 26) => {
-  const c = (px, py, sx, sy) =>
-    `<path d="M${px} ${py + sy * s}V${py}H${px + sx * s}" fill="none" stroke="${C.gold}" stroke-width="1.6"/>` +
-    `<path d="M${px + sx * 6} ${py + sy * 14}V${py + sy * 6}H${px + sx * 14}" fill="none" stroke="${C.gold}" stroke-opacity=".6"/>` +
-    `<circle cx="${px}" cy="${py}" r="3" fill="${C.gold}"/>`;
-  return c(x, y, 1, 1) + c(x + w, y, -1, 1) + c(x, y + h, 1, -1) + c(x + w, y + h, -1, -1);
-};
+const brackets = (x, y, w, h, s = 22, col = C.aqua) => `
+    <g stroke="${col}" stroke-width="2" fill="none" opacity=".85">
+      <path d="M${x} ${y + s}V${y}H${x + s}"/><path d="M${x + w - s} ${y}H${x + w}V${y + s}"/>
+      <path d="M${x} ${y + h - s}V${y + h}H${x + s}"/><path d="M${x + w - s} ${y + h}H${x + w}V${y + h - s}"/>
+    </g>`;
 
-const frame = (W, H) => `
-  <rect x="6" y="6" width="${W - 12}" height="${H - 12}" rx="4" fill="${C.bg}"/>
-  <rect x="12" y="12" width="${W - 24}" height="${H - 24}" fill="none" stroke="${C.gold}" stroke-opacity=".55"/>
-  <rect x="18" y="18" width="${W - 36}" height="${H - 36}" fill="none" stroke="${C.gold}" stroke-opacity=".18"/>
-  ${corners(12, 12, W - 24, H - 24)}`;
+const svgOpen = (W, H, label, extraCss = "", extraDefs = "") => `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(label)}">
+  <defs>${defs(W)}${extraDefs}
+  </defs>
+  <style>${baseCss}${extraCss}
+  </style>
+  <rect width="${W}" height="${H}" rx="18" fill="${C.bg}"/>`;
 
-/** An original eight-pointed sigil: rings, a star, tick marks. Centred on 0,0. */
-function sigil(R) {
-  const ticks = Array.from({ length: 72 }, (_, i) => {
-    const a = (i / 72) * Math.PI * 2, r1 = R * 0.86, r2 = R * (i % 6 === 0 ? 0.78 : 0.83);
-    return `M${(Math.cos(a) * r1).toFixed(1)} ${(Math.sin(a) * r1).toFixed(1)}L${(Math.cos(a) * r2).toFixed(1)} ${(Math.sin(a) * r2).toFixed(1)}`;
-  }).join("");
-  const star = Array.from({ length: 16 }, (_, i) => {
-    const a = (i / 16) * Math.PI * 2 - Math.PI / 2, r = i % 2 === 0 ? R * 0.7 : R * 0.3;
-    return `${(Math.cos(a) * r).toFixed(1)},${(Math.sin(a) * r).toFixed(1)}`;
-  }).join(" ");
-  const nodes = [0, 1, 2, 3].map((i) => {
-    const a = (i / 4) * Math.PI * 2;
-    const x = +(Math.cos(a) * R).toFixed(1), y = +(Math.sin(a) * R).toFixed(1);
-    return `<path d="M${x} ${y - 7}L${x + 5} ${y}L${x} ${y + 7}L${x - 5} ${y}Z" fill="${C.gold}"/>`;
-  }).join("");
-  return `
-    <g class="spin"><circle r="${R}" fill="none" stroke="${C.gold}" stroke-width="1.6"/>${nodes}
-      <path d="${ticks}" stroke="${C.gold}" stroke-width="1.2"/></g>
-    <g class="spinR"><circle r="${R * 0.62}" fill="none" stroke="${C.gold}" stroke-width="1" stroke-dasharray="2 6"/>
-      <polygon points="${star}" fill="none" stroke="${C.gold}" stroke-width="1.1"/></g>
-    <circle r="${R * 0.18}" fill="none" stroke="${C.pale}" stroke-width="1.4"/>`;
-}
+const svgClose = (W, H) => `
+  <rect width="${W}" height="${H}" rx="18" fill="url(#scan)"/>
+  <rect width="${W}" height="${H}" rx="18" fill="url(#vignette)"/>
+  <rect x=".5" y=".5" width="${W - 1}" height="${H - 1}" rx="18" fill="none" stroke="${C.line}"/>
+</svg>`;
 
 function write(name, svg) {
   writeFileSync(join(OUT, name), svg.trim() + "\n", "utf8");
-  console.log("✓ assets/" + name);
+  console.log("wrote assets/" + name);
 }
 
-// ───────────────────────── 1. hero / title screen ─────────────────────────
+// ───────────────────────── hero ─────────────────────────
 function hero() {
-  const W = 1200, H = 460, CX = 600, SY = 150;
-  const r = rng(11);
-  const stars = Array.from({ length: 70 }, () =>
-    `<circle cx="${(r() * W).toFixed(0)}" cy="${(r() * 300).toFixed(0)}" r="${(0.4 + r() * 1.1).toFixed(2)}" fill="#fff" class="fadePulse" style="animation-delay:-${(r() * 3).toFixed(2)}s;animation-duration:${(2.5 + r() * 3).toFixed(2)}s"/>`
+  const W = 1200, H = 440, px = 905, py = 205, R = 86;
+  const horizon = 345;
+  // synthwave floor
+  const vlines = Array.from({ length: 25 }, (_, i) => {
+    const x2 = f(-1400 + i * (4000 / 24));
+    return `<line x1="${W / 2}" y1="${horizon}" x2="${x2}" y2="${H}"/>`;
+  }).join("");
+  const hlines = Array.from({ length: 6 }, (_, i) =>
+    `<line x1="0" x2="${W}" y1="${horizon}" y2="${horizon}"><animate attributeName="y1" values="${horizon};${H}" dur="3s" begin="-${f(i * 0.5)}s" repeatCount="indefinite" calcMode="spline" keyTimes="0;1" keySplines=".6 0 1 1"/><animate attributeName="y2" values="${horizon};${H}" dur="3s" begin="-${f(i * 0.5)}s" repeatCount="indefinite" calcMode="spline" keyTimes="0;1" keySplines=".6 0 1 1"/></line>`
   ).join("");
 
-  const rays = Array.from({ length: 7 }, (_, i) => {
-    const a = -0.55 + i * 0.18, len = 520;
-    const p = (ang) => `${(CX + Math.sin(ang) * len).toFixed(0)},${(SY + Math.cos(ang) * len).toFixed(0)}`;
-    return `<polygon points="${CX},${SY} ${p(a - 0.03)} ${p(a + 0.03)}" fill="${C.gold}" opacity=".05" class="breathe" style="animation-delay:-${(i * 0.6).toFixed(1)}s"/>`;
+  const roleCss = PROFILE.roles.map((_, i) => `.role${i} { animation: role 12s ease-in-out infinite; animation-delay: ${i * 3}s; opacity: 0; }`).join("\n    ");
+  const roles = PROFILE.roles.map((r, i) =>
+    `<text class="mono role${i}" x="108" y="262" font-size="22" fill="${C.text}">${esc(r)}</text>`).join("");
+
+  const extraDefs = `
+    <radialGradient id="planet" cx="35%" cy="30%" r="75%">
+      <stop offset="0" stop-color="#E9D5FF"/>
+      <stop offset=".35" stop-color="#8B5CF6"/>
+      <stop offset=".75" stop-color="#3B0764"/>
+      <stop offset="1" stop-color="#0B0420"/>
+    </radialGradient>
+    <linearGradient id="ring" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="${C.aqua}" stop-opacity=".1"/>
+      <stop offset=".5" stop-color="${C.aqua}" stop-opacity=".9"/>
+      <stop offset="1" stop-color="${C.pink}" stop-opacity=".2"/>
+    </linearGradient>
+    <linearGradient id="floorFade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/>
+      <stop offset="1" stop-color="#fff" stop-opacity="1"/>
+    </linearGradient>
+    <mask id="floorMask"><rect x="0" y="${horizon}" width="${W}" height="${H - horizon}" fill="url(#floorFade)"/></mask>
+    <linearGradient id="trail" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#fff"/>
+    </linearGradient>
+    <clipPath id="pclip"><circle cx="${px}" cy="${py}" r="${R}"/></clipPath>
+    <clipPath id="back"><rect x="${px - 300}" y="${py - 200}" width="600" height="200"/></clipPath>
+    <clipPath id="front"><rect x="${px - 300}" y="${py}" width="600" height="200"/></clipPath>`;
+
+  const extraCss = `
+    ${roleCss}
+    @keyframes role { 0% { opacity: 0; transform: translateY(10px); } 3% { opacity: 1; transform: none; } 22% { opacity: 1; transform: none; } 25% { opacity: 0; transform: translateY(-10px); } 100% { opacity: 0; } }
+    .cta { animation: cta 2.4s ease-in-out infinite; }
+    @keyframes cta { 0%, 100% { stroke-opacity: .5; } 50% { stroke-opacity: 1; } }
+    .bands { animation: bands 30s linear infinite; }
+    @keyframes bands { from { transform: translateX(0); } to { transform: translateX(-200px); } }`;
+
+  const bands = Array.from({ length: 9 }, (_, i) => {
+    const y = py - R + 12 + i * 20;
+    const op = [0.25, 0.12, 0.3, 0.1, 0.22, 0.15, 0.28, 0.1, 0.2][i];
+    return `<path d="M${px - 300} ${y} q50 ${(i % 2 ? 6 : -6)} 100 0 t100 0 t100 0 t100 0 t100 0 t100 0" stroke="${i % 3 === 0 ? C.pink : "#C4B5FD"}" stroke-width="${8 + (i % 3) * 4}" fill="none" opacity="${op}"/>`;
   }).join("");
 
-  const castle = `820,392 820,302 836,302 836,272 846,252 856,272 856,302 880,302 880,236 892,196 904,236 904,302 928,302 928,176 944,112 960,176 960,302 988,302 988,226 1001,198 1014,226 1014,302 1040,302 1040,262 1050,246 1060,262 1060,302 1096,302 1096,330 1150,342 1200,350 1200,392`;
-  const windows = [[938, 200], [948, 230], [893, 250], [1001, 250], [846, 286], [1050, 280], [960, 270]]
-    .map(([x, y], i) => `<rect x="${x}" y="${y}" width="5" height="9" fill="${C.ember}" class="flicker" filter="url(#soft)" style="animation-delay:-${(i * 0.37).toFixed(2)}s"/>`).join("");
+  const orbit = (rx, ry, rot, dur, col, size, delay = 0) => {
+    const d = `M${px - rx} ${py} a${rx} ${ry} 0 1 0 ${rx * 2} 0 a${rx} ${ry} 0 1 0 -${rx * 2} 0`;
+    return `<g transform="rotate(${rot} ${px} ${py})">
+      <path d="${d}" fill="none" stroke="${col}" stroke-opacity=".22" stroke-dasharray="2 6"/>
+      <g filter="url(#soft)"><circle r="${size}" fill="${col}"><animateMotion dur="${dur}s" begin="-${delay}s" repeatCount="indefinite" path="${d}"/></circle></g>
+    </g>`;
+  };
 
-  const tree = `M160 392 C164 340 158 300 170 262 C150 244 128 240 104 222 M170 262 C176 232 196 214 222 200 M168 300 C140 290 124 276 116 252 M196 214 C204 192 200 176 210 160 M150 246 C146 228 150 214 140 196`;
+  return `${svgOpen(W, H, `${PROFILE.name}: ${PROFILE.className}. Click to launch the 3D orbit.`, extraCss, extraDefs)}
+  ${nebula(W, H)}
+  <g>${stars(7, 170, W, horizon)}</g>
+  <g class="shoot"><line x1="80" y1="40" x2="200" y2="88" stroke="url(#trail)" stroke-width="2" stroke-linecap="round"/></g>
+  <g class="shoot" style="animation-delay:-4.5s;animation-duration:11s"><line x1="430" y1="10" x2="520" y2="46" stroke="url(#trail)" stroke-width="1.5" stroke-linecap="round"/></g>
 
-  return `
-<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(PROFILE.name)} — ${esc(PROFILE.role)} dark fantasy title screen">
-  <defs>${defs()}
-    <linearGradient id="skyG" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#040409"/>
-      <stop offset=".55" stop-color="#151021"/>
-      <stop offset=".85" stop-color="#3A2418"/>
-      <stop offset="1" stop-color="#5A3A1E"/>
-    </linearGradient>
-    <radialGradient id="halo" cx="50%" cy="50%" r="50%">
-      <stop offset="0" stop-color="#FFD98A" stop-opacity=".55"/>
-      <stop offset=".4" stop-color="${C.gold}" stop-opacity=".18"/>
-      <stop offset="1" stop-color="${C.gold}" stop-opacity="0"/>
-    </radialGradient>
-  </defs>
-  <style>${baseCss}
-    .drift { animation: drift 18s ease-in-out infinite alternate; }
-    .drift2 { animation: drift 24s ease-in-out infinite alternate-reverse; }
-    @keyframes drift { from { transform: translateX(-60px); } to { transform: translateX(60px); } }
-  </style>
+  <!-- synthwave floor -->
+  <g mask="url(#floorMask)" stroke="${C.violet}" stroke-opacity=".55" stroke-width="1">${vlines}${hlines}</g>
+  <line x1="0" y1="${horizon}" x2="${W}" y2="${horizon}" stroke="url(#rule)" stroke-width="2" filter="url(#glow)"/>
 
-  <rect width="${W}" height="${H}" fill="url(#skyG)"/>
-  ${stars}
-  ${rays}
-  <circle cx="${CX}" cy="${SY}" r="260" fill="url(#halo)" class="breathe"/>
-  <g transform="translate(${CX} ${SY})" opacity=".75" filter="url(#soft)">${sigil(128)}</g>
+  <!-- planet system -->
+  <circle cx="${px}" cy="${py}" r="${R + 40}" fill="#7C3AED" opacity=".35" filter="url(#blur8)"/>
+  ${orbit(220, 70, -12, 14, C.aqua, 4, 3)}
+  ${orbit(170, 120, 24, 9, C.pink, 3, 1)}
+  <g transform="rotate(-16 ${px} ${py})">
+    <g clip-path="url(#back)"><ellipse cx="${px}" cy="${py}" rx="165" ry="30" fill="none" stroke="url(#ring)" stroke-width="10" opacity=".75"/>
+      <ellipse cx="${px}" cy="${py}" rx="140" ry="24" fill="none" stroke="${C.violet}" stroke-width="3" opacity=".5"/></g>
+  </g>
+  <circle cx="${px}" cy="${py}" r="${R}" fill="url(#planet)"/>
+  <g clip-path="url(#pclip)"><g class="bands">${bands}</g>
+    <circle cx="${px + 30}" cy="${py + 26}" r="${R}" fill="#05060F" opacity=".55" filter="url(#blur8)"/></g>
+  <circle cx="${px}" cy="${py}" r="${R}" fill="none" stroke="${C.aqua}" stroke-opacity=".6" stroke-width="2" filter="url(#glow)"/>
+  <g transform="rotate(-16 ${px} ${py})">
+    <g clip-path="url(#front)"><ellipse cx="${px}" cy="${py}" rx="165" ry="30" fill="none" stroke="url(#ring)" stroke-width="10" opacity=".9"/>
+      <ellipse cx="${px}" cy="${py}" rx="140" ry="24" fill="none" stroke="${C.violet}" stroke-width="3" opacity=".6"/></g>
+  </g>
+  ${orbit(260, 46, 8, 20, C.amber, 5, 8)}
 
-  <!-- distant ridge, castle, dead tree -->
-  <path d="M0 360 C120 330 220 352 330 334 C430 318 520 346 640 336 C760 326 840 350 980 338 C1080 330 1150 344 1200 340 V${H} H0Z" fill="#1A1220" opacity=".9"/>
-  <polygon points="${castle}" fill="#0B0910"/>
-  ${windows}
-  <path d="${tree}" stroke="#0B0910" stroke-width="7" fill="none" stroke-linecap="round"/>
-
-  <!-- planted sword -->
-  <g transform="translate(300 392) rotate(-8)">
-    <rect x="-3" y="-86" width="6" height="86" fill="#26222C"/>
-    <rect x="-20" y="-92" width="40" height="6" fill="#3A3240"/>
-    <rect x="-3" y="-116" width="6" height="24" fill="#2A2430"/>
-    <circle cx="0" cy="-120" r="5" fill="${C.gold}" class="flicker"/>
+  <!-- a little ship cruising past -->
+  <g filter="url(#soft)">
+    <g>
+      <path d="M-6 0L-46 -2.5L-46 2.5Z" fill="${C.pink}" opacity=".55"><animate attributeName="opacity" values=".35;.75;.35" dur=".25s" repeatCount="indefinite"/></path>
+      <path d="M-4 -3L-14 -5L-14 5L-4 3Z" fill="${C.pink}"/>
+      <path d="M14 0L-6 -5L-10 -13L-2 -13L4 -4L-4 0L4 4L-2 13L-10 13L-6 5Z" fill="#D5DCF5"/>
+      <path d="M14 0L-8 -4L-8 4Z" fill="#E6E9F5"/>
+      <ellipse cx="4" cy="0" rx="4" ry="2" fill="${C.aqua}"/>
+      <animateMotion dur="12s" repeatCount="indefinite" rotate="auto" path="M-60 80 C 260 30, 520 75, 700 45 S 1080 15, 1280 70"/>
+    </g>
   </g>
 
-  <!-- fog -->
-  <g opacity=".12" filter="url(#blur12)">
-    <ellipse class="drift" cx="320" cy="400" rx="380" ry="40" fill="#CFC6E0"/>
-    <ellipse class="drift2" cx="900" cy="414" rx="420" ry="44" fill="#CFC6E0"/>
+  <!-- text -->
+  <g class="mono" font-size="13" letter-spacing="3">
+    <circle class="pulse" cx="86" cy="106" r="5" fill="${C.aqua}" filter="url(#soft)"/>
+    <text x="102" y="111" fill="${C.aqua}">INCOMING TRANSMISSION</text>
+    <text x="${W - 40}" y="46" text-anchor="end" fill="${C.dim}" font-size="11">SYS.ORBIT v3 · SECTOR 0x1F · ONLINE</text>
   </g>
-  <path d="M0 400 C200 384 380 404 600 394 C820 384 1000 404 1200 394 V${H} H0Z" fill="#06050A"/>
+  <text class="sans" x="80" y="196" font-size="76" font-weight="800" letter-spacing="3" fill="url(#neon)" filter="url(#soft)">${esc(PROFILE.name)}</text>
+  <text class="mono" x="82" y="262" font-size="22" fill="${C.pink}">&gt;</text>
+  ${roles}
+  <text class="sans" x="82" y="298" font-size="17" fill="${C.dim}">${esc(PROFILE.tagline)}</text>
 
-  ${embers(3, 46, 0, W, 360, 470)}
-
-  <!-- title -->
-  <text x="${CX}" y="208" fill="#000" opacity=".6" font-size="76" font-weight="700" letter-spacing="14" text-anchor="middle" filter="url(#blur12)">${esc(PROFILE.name.toUpperCase())}</text>
-  <text class="breathe" x="${CX}" y="208" fill="url(#goldText)" font-size="76" font-weight="700" letter-spacing="14" text-anchor="middle" filter="url(#soft)">${esc(PROFILE.name.toUpperCase())}</text>
-  ${ornament(CX, 236, 250)}
-  <text x="${CX}" y="272" fill="${C.pale}" font-size="20" letter-spacing="12" text-anchor="middle">${esc(PROFILE.role)}</text>
-
-  <text class="fadePulse" x="${CX}" y="438" fill="${C.pale}" font-size="17" letter-spacing="8" text-anchor="middle">— PRESS ANY BUTTON —</text>
-
-  <rect width="${W}" height="${H}" fill="url(#vignette)"/>
-  <rect width="${W}" height="${H}" filter="url(#grain)"/>
-</svg>`;
+  <g>
+    <rect class="cta" x="80" y="318" width="262" height="44" rx="22" fill="${C.panel}" stroke="${C.aqua}" stroke-width="1.6" filter="url(#soft)"/>
+    <text class="mono" x="211" y="345" text-anchor="middle" font-size="14" font-weight="700" letter-spacing="3" fill="${C.text}">▶ LAUNCH 3D ORBIT</text>
+    <text class="mono" x="360" y="345" font-size="12" fill="${C.dim}" letter-spacing="1">click the banner<tspan class="blink" fill="${C.aqua}"> █</tspan></text>
+  </g>
+  ${brackets(20, 20, W - 40, H - 40)}
+${svgClose(W, H)}`;
 }
 
-// ───────────────────────── 2. status screen ─────────────────────────
+// ───────────────────────── status / dossier ─────────────────────────
 function status() {
-  const W = 1200, H = 540;
-  const barX = 560, barW = 470;
+  const W = 1200, H = 470;
+  const cx1 = 210;
+  const hex = (cx, cy, r) =>
+    Array.from({ length: 6 }, (_, i) => {
+      const a = (Math.PI / 3) * i - Math.PI / 2;
+      return `${f(cx + Math.cos(a) * r)},${f(cy + Math.sin(a) * r)}`;
+    }).join(" ");
 
-  const gradients = PROFILE.bars.map((b, i) =>
-    `<linearGradient id="bar${i}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${b.from}"/><stop offset="1" stop-color="${b.to}"/></linearGradient>`
-  ).join("");
-
+  // telemetry bars
+  const bx = 450, bw = 300;
   const bars = PROFILE.bars.map((b, i) => {
-    const y = 256 + i * 36, w = ((barW - 4) * b.pct).toFixed(0);
+    const y = 132 + i * 62;
     return `
-    <text x="400" y="${y + 10}" fill="${C.pale}" font-size="17" font-weight="700" letter-spacing="2">${b.label}</text>
-    <text x="440" y="${y + 10}" fill="${C.ash}" font-size="13" font-style="italic">${esc(b.sub)}</text>
-    <rect x="${barX}" y="${y - 2}" width="${barW}" height="14" fill="#000" stroke="${C.gold}" stroke-opacity=".45"/>
-    <rect class="lag" x="${barX + 2}" y="${y}" width="${w}" height="10" fill="#E9C46A" opacity=".55" style="animation-delay:${i * 0.3}s"/>
-    <rect class="fill" x="${barX + 2}" y="${y}" width="${w}" height="10" fill="url(#bar${i})" style="animation-delay:${i * 0.3}s"/>
-    <text x="${barX + barW + 16}" y="${y + 10}" fill="${C.text}" font-size="13" letter-spacing="1">${esc(b.note)}</text>`;
+    <linearGradient id="bar${i}" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="${b.from}"/><stop offset="1" stop-color="${b.to}"/></linearGradient>
+    <text class="mono" x="${bx}" y="${y}" font-size="13" font-weight="700" letter-spacing="2" fill="${C.text}">${b.label}<tspan fill="${C.dim}" font-weight="400" letter-spacing="0">  // ${esc(b.sub)}</tspan></text>
+    <text class="mono" x="${bx + bw}" y="${y}" text-anchor="end" font-size="13" fill="${b.to}">${esc(b.note)}</text>
+    <rect x="${bx}" y="${y + 10}" width="${bw}" height="12" rx="6" fill="${C.line}"/>
+    <rect class="fill" style="animation-delay:${0.2 + i * 0.25}s" x="${bx}" y="${y + 10}" width="${f(bw * b.pct)}" height="12" rx="6" fill="url(#bar${i})" filter="url(#soft)"/>
+    ${Array.from({ length: 10 }, (_, k) => `<rect x="${bx + (bw / 10) * (k + 1) - 1}" y="${y + 10}" width="2" height="12" fill="${C.bg}" opacity=".5"/>`).join("")}`;
   }).join("");
 
-  const attrs = PROFILE.attributes.map(([name, v], i) => {
-    const col = i % 2, row = Math.floor(i / 2);
-    const x = 400 + col * 390, y = 398 + row * 30, end = x + 340;
-    return `
-    <text x="${x}" y="${y}" fill="${C.text}" font-size="16" letter-spacing="1">${esc(name)}</text>
-    <path d="M${x + 170} ${y - 4}H${end - 40}" stroke="${C.ash}" stroke-opacity=".6" stroke-dasharray="1 5"/>
-    <text x="${end}" y="${y}" fill="${C.pale}" font-size="18" font-weight="700" text-anchor="end"${v >= 45 ? ` class="breathe"` : ""}>${v}</text>`;
+  const stats = PROFILE.stats.map(([k, v], i) => {
+    const x = bx + (i % 2) * 160, y = 330 + Math.floor(i / 2) * 58;
+    return `<rect x="${x}" y="${y}" width="150" height="48" rx="10" fill="${C.panel}" stroke="${C.line}"/>
+    <text class="mono" x="${x + 14}" y="${y + 19}" font-size="10" letter-spacing="2" fill="${C.dim}">${k}</text>
+    <text class="sans" x="${x + 14}" y="${y + 38}" font-size="15" font-weight="700" fill="${C.text}">${esc(v)}</text>`;
   }).join("");
 
-  return `
-<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Status: ${esc(PROFILE.name)}, level ${PROFILE.level}, ${esc(PROFILE.className)}">
-  <defs>${defs()}${gradients}
-    <linearGradient id="steel" x1="0" y1="0" x2="1" y2="1">
-      <stop offset="0" stop-color="#B9B8C2"/><stop offset=".45" stop-color="#5C5B66"/><stop offset="1" stop-color="#1E1D24"/>
-    </linearGradient>
-    <linearGradient id="steelDark" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#4A4954"/><stop offset="1" stop-color="#15141A"/>
-    </linearGradient>
-    <radialGradient id="aura" cx="50%" cy="42%" r="55%">
-      <stop offset="0" stop-color="${C.gold}" stop-opacity=".45"/><stop offset="1" stop-color="${C.gold}" stop-opacity="0"/>
-    </radialGradient>
-    <mask id="quoteMask"><rect class="wipe" x="0" y="470" width="${W}" height="50" fill="#fff"/></mask>
-    <clipPath id="portrait"><rect x="44" y="84" width="292" height="332"/></clipPath>
-  </defs>
-  <style>${baseCss}
-    .fill { transform-box: fill-box; transform-origin: left center; animation: fill 8s cubic-bezier(.2,.8,.2,1) infinite; }
-    .lag { transform-box: fill-box; transform-origin: left center; animation: fill 8s cubic-bezier(.6,0,.3,1) infinite; }
-    @keyframes fill { 0% { transform: scaleX(0); } 25%, 100% { transform: scaleX(1); } }
-    .knight { animation: knight 5s ease-in-out infinite; }
-    @keyframes knight { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-3px); } }
-    .visor { animation: visor 3s ease-in-out infinite; }
-    @keyframes visor { 0%, 100% { opacity: .7; } 50% { opacity: 1; } }
-    .wipe { transform-box: fill-box; transform-origin: left center; animation: wipe 9s ease-out infinite; }
-    @keyframes wipe { 0% { transform: scaleX(0); opacity: 1; } 35%, 92% { transform: scaleX(1); opacity: 1; } 100% { transform: scaleX(1); opacity: 0; } }
-  </style>
+  // radar
+  const rx = 1022, ry = 268, rr = 96, n = PROFILE.attributes.length;
+  const pt = (i, s) => {
+    const a = (Math.PI * 2 * i) / n - Math.PI / 2;
+    return [f(rx + Math.cos(a) * rr * s), f(ry + Math.sin(a) * rr * s)];
+  };
+  const rings = [0.25, 0.5, 0.75, 1].map((s) =>
+    `<polygon points="${Array.from({ length: n }, (_, i) => pt(i, s).join(",")).join(" ")}" fill="none" stroke="${C.line}"/>`).join("");
+  const spokes = Array.from({ length: n }, (_, i) => `<line x1="${rx}" y1="${ry}" x2="${pt(i, 1)[0]}" y2="${pt(i, 1)[1]}" stroke="${C.line}"/>`).join("");
+  const poly = PROFILE.attributes.map(([, v], i) => pt(i, v / 100).join(",")).join(" ");
+  const dots = PROFILE.attributes.map(([, v], i) => {
+    const [x, y] = pt(i, v / 100);
+    return `<circle cx="${x}" cy="${y}" r="4" fill="${C.aqua}" filter="url(#soft)"/>`;
+  }).join("");
+  const labels = PROFILE.attributes.map(([name, v], i) => {
+    const [x, y] = pt(i, 1.22);
+    const anchor = Math.abs(x - rx) < 10 ? "middle" : x > rx ? "start" : "end";
+    return `<text class="mono" x="${x}" y="${y + 4}" text-anchor="${anchor}" font-size="10.5" fill="${C.dim}">${esc(name)} <tspan fill="${C.aqua}">${v}</tspan></text>`;
+  }).join("");
 
-  ${frame(W, H)}
-  <text x="44" y="58" fill="url(#goldText)" font-size="22" font-weight="700" letter-spacing="8">STATUS</text>
-  <text x="${W - 44}" y="58" fill="${C.ash}" font-size="13" letter-spacing="4" text-anchor="end">SAVE DATA · SLOT I</text>
-  <path d="M40 70H${W - 40}" stroke="url(#rule)"/>
+  const extraCss = `
+    .fill { transform-box: fill-box; transform-origin: left center; animation: grow 1.6s cubic-bezier(.2,.8,.2,1) both; }
+    @keyframes grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+    .chip { animation: pulse 1.8s ease-in-out infinite; }
+    .radar { animation: radar 3.2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+    @keyframes radar { 0%, 100% { opacity: .75; } 50% { opacity: 1; } }`;
 
-  <!-- portrait -->
-  <rect x="44" y="84" width="292" height="332" fill="#0A090E" stroke="${C.gold}" stroke-opacity=".5"/>
-  <g clip-path="url(#portrait)">
-    <ellipse cx="190" cy="230" rx="170" ry="190" fill="url(#aura)" class="breathe"/>
-    <g transform="translate(190 210)" opacity=".35">${sigil(110)}</g>
-    <g class="knight">
-      <path d="M44 416 C60 330 90 300 130 292 L250 292 C290 300 320 330 336 416 Z" fill="#3B1712"/>
-      <path d="M70 416 C82 340 104 314 138 306 L242 306 C276 314 298 340 310 416 Z" fill="url(#steelDark)"/>
-      <ellipse cx="104" cy="318" rx="56" ry="34" fill="url(#steel)" stroke="${C.gold}" stroke-width="2"/>
-      <ellipse cx="276" cy="318" rx="56" ry="34" fill="url(#steel)" stroke="${C.gold}" stroke-width="2"/>
-      <path d="M150 360 L190 412 L230 360" fill="none" stroke="${C.gold}" stroke-width="2"/>
-      <rect x="150" y="272" width="80" height="32" rx="6" fill="url(#steelDark)" stroke="${C.gold}" stroke-opacity=".6"/>
-      <path d="M190 130 C214 96 268 92 300 128 C270 116 236 122 214 150 Z" fill="#7A1C1C"/>
-      <path d="M144 214 Q140 140 190 126 Q240 140 236 214 L230 268 Q190 288 150 268 Z" fill="url(#steel)" stroke="#0B0A0E" stroke-width="2"/>
-      <path d="M190 126 V276" stroke="${C.gold}" stroke-width="3"/>
-      <path d="M150 250 Q190 262 230 250" fill="none" stroke="#0B0A0E" stroke-width="2"/>
-      <g class="visor" filter="url(#glow)">
-        <rect x="156" y="198" width="68" height="7" rx="2" fill="#FFD27A"/>
-        <rect x="186" y="205" width="8" height="40" rx="2" fill="#FFD27A"/>
-      </g>
-    </g>
-    ${embers(21, 16, 50, 330, 380, 430)}
-  </g>
-  ${corners(44, 84, 292, 332, 18)}
-  <text x="190" y="446" fill="${C.ash}" font-size="12" letter-spacing="6" text-anchor="middle">THE CRAFTSMAN</text>
+  const extraDefs = `
+    <linearGradient id="sweep" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="${C.aqua}" stop-opacity="0"/><stop offset="1" stop-color="${C.aqua}" stop-opacity=".45"/>
+    </linearGradient>
+    <linearGradient id="emblem" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="${C.aqua}"/><stop offset=".5" stop-color="${C.violet}"/><stop offset="1" stop-color="${C.pink}"/>
+    </linearGradient>`;
+
+  return `${svgOpen(W, H, `Mission dossier: ${PROFILE.displayName}, ${PROFILE.className}, ${PROFILE.status.toLowerCase()}.`, extraCss, extraDefs)}
+  ${nebula(W, H)}
+  <g opacity=".7">${stars(21, 90, W, H)}</g>
+
+  <!-- header -->
+  <rect x="24" y="24" width="${W - 48}" height="44" rx="10" fill="${C.panel}" stroke="${C.line}"/>
+  <text class="mono" x="44" y="52" font-size="13" letter-spacing="3" fill="${C.text}">▣ MISSION DOSSIER <tspan fill="${C.dim}">· CREW #001 · CLEARANCE: PUBLIC</tspan></text>
+  <circle class="pulse" cx="${W - 92}" cy="46" r="5" fill="#34D399" filter="url(#soft)"/>
+  <text class="mono" x="${W - 80}" y="51" font-size="12" letter-spacing="2" fill="#34D399">LIVE</text>
 
   <!-- identity -->
-  <text x="400" y="126" fill="url(#goldText)" font-size="42" font-weight="700" letter-spacing="4">${esc(PROFILE.name)}</text>
-  <text x="${W - 60}" y="104" fill="${C.ash}" font-size="13" letter-spacing="6" text-anchor="end">LEVEL</text>
-  <text x="${W - 60}" y="146" fill="${C.pale}" font-size="44" font-weight="700" text-anchor="end" filter="url(#soft)">${PROFILE.level}</text>
-
-  <g font-size="16" letter-spacing="1">
-    <text x="400" y="170" fill="${C.ash}">Class<tspan x="530" fill="${C.text}">${esc(PROFILE.className)}</tspan></text>
-    <text x="400" y="198" fill="${C.ash}">Covenant<tspan x="530" fill="${C.text}">${esc(PROFILE.covenant)}</tspan></text>
-    <text x="400" y="226" fill="${C.ash}">Status<tspan x="530" fill="${C.pale}">${esc(PROFILE.status)}</tspan></text>
+  <g>
+    <polygon points="${hex(cx1, 172, 74)}" fill="${C.panel}" stroke="url(#emblem)" stroke-width="2.5" filter="url(#soft)"/>
+    <circle cx="${cx1}" cy="172" r="92" fill="none" stroke="${C.violet}" stroke-opacity=".5" stroke-dasharray="3 9">
+      <animateTransform attributeName="transform" type="rotate" from="0 ${cx1} 172" to="360 ${cx1} 172" dur="40s" repeatCount="indefinite"/></circle>
+    <circle r="4" fill="${C.pink}" filter="url(#soft)"><animateMotion dur="6s" repeatCount="indefinite" path="M${cx1 - 92} 172a92 92 0 1 0 184 0a92 92 0 1 0 -184 0"/></circle>
+    <text class="sans" x="${cx1}" y="190" text-anchor="middle" font-size="50" font-weight="800" fill="url(#neon)">IY</text>
+    <text class="sans" x="${cx1}" y="300" text-anchor="middle" font-size="28" font-weight="800" fill="${C.text}">${esc(PROFILE.displayName)}</text>
+    <text class="mono" x="${cx1}" y="326" text-anchor="middle" font-size="13" letter-spacing="2" fill="${C.aqua}">${esc(PROFILE.className.toUpperCase())}</text>
+    <rect class="chip" x="${cx1 - 120}" y="342" width="240" height="30" rx="15" fill="#052E2B" stroke="#34D399"/>
+    <circle cx="${cx1 - 98}" cy="357" r="4" fill="#34D399"/>
+    <text class="mono" x="${cx1 + 8}" y="361" text-anchor="middle" font-size="11" letter-spacing="2" fill="#6EE7B7">${esc(PROFILE.status)}</text>
+    <text class="sans" x="${cx1}" y="404" text-anchor="middle" font-size="15" font-style="italic" fill="${C.dim}">${esc(PROFILE.quote[0])}</text>
+    <text class="sans" x="${cx1}" y="425" text-anchor="middle" font-size="15" font-style="italic" fill="${C.dim}">${esc(PROFILE.quote[1])}</text>
   </g>
-  <circle cx="516" cy="221" r="4" fill="${C.ember}" class="fadePulse" filter="url(#soft)"/>
 
+  <line x1="410" y1="100" x2="410" y2="440" stroke="${C.line}"/>
+  <line x1="800" y1="100" x2="800" y2="440" stroke="${C.line}"/>
+
+  <!-- telemetry -->
+  <text class="mono" x="${bx}" y="104" font-size="11" letter-spacing="3" fill="${C.violet}">◇ TELEMETRY</text>
   ${bars}
+  <text class="mono" x="${bx}" y="318" font-size="11" letter-spacing="3" fill="${C.violet}">◇ CORE STATS</text>
+  ${stats}
 
-  <text x="400" y="368" fill="${C.gold}" font-size="14" letter-spacing="8">ATTRIBUTES</text>
-  <path d="M580 363H${W - 60}" stroke="url(#rule)"/>
-  ${attrs}
-
-  <!-- quote -->
-  <path d="M60 470H${W - 60}" stroke="url(#rule)" stroke-opacity=".6"/>
-  <text x="${W / 2}" y="503" fill="${C.pale}" font-size="20" font-style="italic" letter-spacing="2" text-anchor="middle" mask="url(#quoteMask)">${esc(PROFILE.quote)}</text>
-
-  <rect width="${W}" height="${H}" fill="url(#vignette)" opacity=".5"/>
-  <rect width="${W}" height="${H}" filter="url(#grain)"/>
-</svg>`;
+  <!-- radar -->
+  <text class="mono" x="830" y="104" font-size="11" letter-spacing="3" fill="${C.violet}">◇ SKILL RADAR</text>
+  ${rings}${spokes}
+  <path d="M${rx} ${ry}L${rx + rr} ${ry - 40}A${rr} ${rr} 0 0 1 ${rx + rr} ${ry}Z" fill="url(#sweep)">
+    <animateTransform attributeName="transform" type="rotate" from="0 ${rx} ${ry}" to="360 ${rx} ${ry}" dur="5s" repeatCount="indefinite"/></path>
+  <polygon class="radar" points="${poly}" fill="${C.violet}" fill-opacity=".25" stroke="${C.aqua}" stroke-width="2" filter="url(#soft)"/>
+  ${dots}${labels}
+${svgClose(W, H)}`;
 }
 
-// ───────────────────────── 3. chronicle ─────────────────────────
+// ───────────────────────── flight plan (chronicle) ─────────────────────────
 function chronicle() {
-  const W = 1200, H = 340, CW = 356, GAP = 26, CY = 90, CH = 220, CYCLE = 10;
-  const numerals = ["I", "II", "III", "IV", "V"];
-  const cards = PROFILE.chronicle.map((q, i) => {
-    const x = 44 + i * (CW + GAP), d = (i * 1.8).toFixed(1);
+  const W = 1200, H = 370;
+  const nodes = [[200, 170], [600, 120], [1000, 170]];
+  const cols = [C.aqua, C.violet, C.pink];
+  const d = `M20 250 C110 250 140 170 200 170 S480 120 600 120 S880 170 1000 170 S1130 120 1180 90`;
+
+  const blocks = PROFILE.flight.map((s, i) => {
+    const [x, y] = nodes[i];
+    const ty = y + 58;
     return `
-  <g>
-    <rect x="${x}" y="${CY}" width="${CW}" height="${CH}" fill="${C.panel}" stroke="${C.gold}" stroke-opacity=".4"/>
-    ${corners(x, CY, CW, CH, 14)}
-    <text x="${x + 28}" y="${CY + 56}" fill="url(#goldText)" font-size="40" font-weight="700">${numerals[i]}</text>
-    <text x="${x + 100}" y="${CY + 50}" fill="${C.pale}" font-size="22" font-weight="700" letter-spacing="4">${esc(q.title.toUpperCase())}</text>
-    <g transform="translate(${x + CW - 34} ${CY + 40})">
-      <rect x="-5" y="0" width="10" height="20" fill="#CFC2A3"/>
-      <ellipse class="flicker" cx="0" cy="-8" rx="5" ry="10" fill="${C.ember}" filter="url(#glow)" style="animation-delay:-${(i * 0.5).toFixed(1)}s"/>
-      <ellipse cx="0" cy="-5" rx="2" ry="5" fill="#FFF1C1"/>
-    </g>
-    <path d="M${x + 28} ${CY + 76}H${x + CW - 28}" stroke="url(#rule)"/>
-    ${q.lines.map((l, j) => `<text x="${x + 28}" y="${CY + 110 + j * 24}" fill="${C.text}" font-size="15" font-style="italic">${esc(l)}</text>`).join("")}
-    <text x="${x + 28}" y="${CY + 178}" fill="${C.ash}" font-size="12" letter-spacing="3">GRANTS <tspan fill="${C.gold}">${esc(q.grant.toUpperCase())}</tspan></text>
-    <rect x="${x + 28}" y="${CY + 192}" width="${CW - 56}" height="4" fill="#1C1824"/>
-    <rect class="prog" x="${x + 28}" y="${CY + 192}" width="${CW - 56}" height="4" fill="${C.gold}" filter="url(#soft)" style="animation-delay:${d}s"/>
-    <text class="attained" x="${x + CW - 28}" y="${CY + 178}" fill="${C.pale}" font-size="12" letter-spacing="3" text-anchor="end" style="animation-delay:${d}s">✦ ATTAINED</text>
-  </g>`;
+    <circle cx="${x}" cy="${y}" r="26" fill="${cols[i]}" opacity=".18" filter="url(#blur8)"/>
+    <circle cx="${x}" cy="${y}" r="16" fill="${C.bg}" stroke="${cols[i]}" stroke-width="2"/>
+    <circle cx="${x}" cy="${y}" r="16" fill="none" stroke="${cols[i]}">
+      <animate attributeName="r" values="16;34" dur="2.4s" begin="${i * 0.8}s" repeatCount="indefinite"/>
+      <animate attributeName="opacity" values=".9;0" dur="2.4s" begin="${i * 0.8}s" repeatCount="indefinite"/></circle>
+    <text class="mono" x="${x}" y="${y + 5}" text-anchor="middle" font-size="12" font-weight="700" fill="${cols[i]}">0${i + 1}</text>
+    <text class="sans" x="${x}" y="${ty}" text-anchor="middle" font-size="22" font-weight="800" letter-spacing="4" fill="${C.text}">${s.title}</text>
+    <text class="sans" x="${x}" y="${ty + 26}" text-anchor="middle" font-size="14" fill="${C.dim}">${esc(s.lines[0])}</text>
+    <text class="sans" x="${x}" y="${ty + 46}" text-anchor="middle" font-size="14" fill="${C.dim}">${esc(s.lines[1])}</text>
+    <rect x="${x - 58}" y="${ty + 60}" width="116" height="24" rx="12" fill="none" stroke="${cols[i]}" stroke-opacity=".6"/>
+    <text class="mono" x="${x}" y="${ty + 76}" text-anchor="middle" font-size="11" letter-spacing="2" fill="${cols[i]}">${s.gain}</text>`;
   }).join("");
 
-  return `
-<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Chronicle: I Understand, II Build, III Improve">
-  <defs>${defs()}</defs>
-  <style>${baseCss}
-    .prog { transform-box: fill-box; transform-origin: left center; animation: prog ${CYCLE}s ease-in-out infinite; }
-    @keyframes prog { 0% { transform: scaleX(0); } 18%, 100% { transform: scaleX(1); } }
-    .attained { opacity: 0; animation: attained ${CYCLE}s ease-out infinite; }
-    @keyframes attained { 0%, 18% { opacity: 0; } 24%, 90% { opacity: 1; } 100% { opacity: 0; } }
-  </style>
-  ${frame(W, H)}
-  <text x="44" y="58" fill="url(#goldText)" font-size="22" font-weight="700" letter-spacing="8">CHRONICLE</text>
-  <text x="${W - 44}" y="58" fill="${C.ash}" font-size="13" letter-spacing="4" text-anchor="end">THE WAY OF THE CRAFT</text>
-  <path d="M40 70H${W - 40}" stroke="url(#rule)"/>
-  ${cards}
-  <rect width="${W}" height="${H}" filter="url(#grain)"/>
-</svg>`;
-}
-
-// ───────────────────────── 4. footer banner ─────────────────────────
-function footer() {
-  const W = 1200, H = 250, CX = 600;
-  return `
-<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="The journey continues — summon me for co-op">
-  <defs>${defs()}
-    <linearGradient id="band" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0" stop-color="#000" stop-opacity="0"/>
-      <stop offset=".2" stop-color="#000" stop-opacity=".85"/>
-      <stop offset=".8" stop-color="#000" stop-opacity=".85"/>
-      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+  const extraCss = `
+    .flow { animation: flow 1.2s linear infinite; }
+    @keyframes flow { to { stroke-dashoffset: -32; } }`;
+  const extraDefs = `
+    <linearGradient id="path" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="${C.aqua}"/><stop offset=".5" stop-color="${C.violet}"/><stop offset="1" stop-color="${C.pink}"/>
     </linearGradient>
-  </defs>
-  <style>${baseCss}
-    .banner { animation: banner 8s ease-in-out infinite; }
-    @keyframes banner { 0%, 8% { opacity: 0; } 22%, 78% { opacity: 1; } 92%, 100% { opacity: 0; } }
-    .bannerText { animation: bannerText 8s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
-    @keyframes bannerText { 0%, 8% { opacity: 0; transform: scale(1.06); } 26%, 78% { opacity: 1; transform: scale(1); } 92%, 100% { opacity: 0; transform: scale(.98); } }
-  </style>
-  <rect width="${W}" height="${H}" rx="4" fill="${C.bg}"/>
-  ${embers(41, 34, 0, W, 210, 260)}
-  <g class="banner">
-    <rect x="0" y="54" width="${W}" height="110" fill="url(#band)"/>
-    <path d="M120 54H${W - 120}M120 164H${W - 120}" stroke="url(#rule)"/>
+    <linearGradient id="tail" x1="1" y1="0" x2="0" y2="0">
+      <stop offset="0" stop-color="#fff"/><stop offset=".3" stop-color="${C.aqua}"/><stop offset="1" stop-color="${C.aqua}" stop-opacity="0"/>
+    </linearGradient>`;
+
+  return `${svgOpen(W, H, "Flight plan: 01 Understand, 02 Build, 03 Improve.", extraCss, extraDefs)}
+  ${nebula(W, H)}
+  <g opacity=".8">${stars(33, 80, W, H)}</g>
+  <text class="mono" x="40" y="54" font-size="13" letter-spacing="3" fill="${C.aqua}">◇ FLIGHT PLAN <tspan fill="${C.dim}">// how every mission runs</tspan></text>
+  <text class="mono" x="${W - 40}" y="54" text-anchor="end" font-size="11" letter-spacing="2" fill="${C.dim}">ETA: ALWAYS SHIPPING</text>
+  <path d="${d}" fill="none" stroke="url(#path)" stroke-opacity=".25" stroke-width="6" filter="url(#blur8)"/>
+  <path class="flow" d="${d}" fill="none" stroke="url(#path)" stroke-width="2" stroke-dasharray="10 6"/>
+  <g filter="url(#soft)">
+    <path d="M0 0L-70 -3L-70 3Z" fill="url(#tail)"/>
+    <circle r="5" fill="#fff"/>
+    <animateMotion dur="8s" repeatCount="indefinite" rotate="auto" path="${d}"/>
   </g>
-  <text class="bannerText" x="${CX}" y="126" fill="url(#goldText)" font-size="46" font-weight="700" letter-spacing="12" text-anchor="middle" filter="url(#soft)">THE JOURNEY CONTINUES</text>
-  <text x="${CX}" y="204" fill="${C.pale}" font-size="17" letter-spacing="4" text-anchor="middle" class="breathe">Summon me for co-op — let’s build something legendary</text>
-  ${ornament(CX, 228, 180)}
-  <rect width="${W}" height="${H}" fill="url(#vignette)" opacity=".6"/>
-</svg>`;
+  ${blocks}
+${svgClose(W, H)}`;
 }
 
-// Remove the old arcade assets if they are still around.
-for (const old of ["player-status.svg", "quest-log.svg", "game-over.svg"]) rmSync(join(OUT, old), { force: true });
+// ───────────────────────── footer ─────────────────────────
+function footer() {
+  const W = 1200, H = 250;
+  const wave = (amp, period, y) => {
+    let d = `M-${period} ${y}`;
+    for (let x = -period; x <= W + period * 2; x += period / 2) d += ` q${period / 4} ${x % period === 0 ? -amp * 2 : amp * 2} ${period / 2} 0`;
+    return d;
+  };
+  const waves = [
+    [12, 160, 92, C.aqua, 6, 0.8],
+    [18, 220, 92, C.violet, 9, 0.6],
+    [8, 120, 92, C.pink, 4.5, 0.7],
+  ].map(([amp, period, y, col, dur, op]) =>
+    `<path d="${wave(amp, period, y)}" fill="none" stroke="${col}" stroke-width="1.6" opacity="${op}">
+      <animateTransform attributeName="transform" type="translate" from="0 0" to="-${period} 0" dur="${dur}s" repeatCount="indefinite"/></path>`).join("");
+
+  const extraDefs = `
+    <radialGradient id="world" cx="50%" cy="0%" r="60%">
+      <stop offset="0" stop-color="#1E1B4B"/><stop offset="1" stop-color="${C.bg}"/>
+    </radialGradient>`;
+
+  return `${svgOpen(W, H, "End of transmission. Open a channel on GitHub.", "", extraDefs)}
+  <g opacity=".8">${stars(55, 70, W, 150)}</g>
+  <g opacity=".5" filter="url(#soft)">${waves}</g>
+  <ellipse cx="${W / 2}" cy="${H + 520}" rx="900" ry="640" fill="url(#world)"/>
+  <ellipse cx="${W / 2}" cy="${H + 520}" rx="900" ry="640" fill="none" stroke="${C.aqua}" stroke-width="2" filter="url(#glow)" opacity=".8"/>
+  <ellipse cx="${W / 2}" cy="${H + 520}" rx="910" ry="650" fill="none" stroke="${C.violet}" stroke-width="10" opacity=".25" filter="url(#blur8)"/>
+  <text class="mono" x="${W / 2}" y="60" text-anchor="middle" font-size="12" letter-spacing="6" fill="${C.dim}">— END OF TRANSMISSION —</text>
+  <text class="sans" x="${W / 2}" y="140" text-anchor="middle" font-size="40" font-weight="800" letter-spacing="2" fill="url(#neon)" filter="url(#soft)">Thanks for tuning in, traveler.</text>
+  <text class="mono" x="${W / 2}" y="180" text-anchor="middle" font-size="14" letter-spacing="2" fill="${C.text}">▶ open a channel · github.com/alirfanyasin<tspan class="blink" fill="${C.aqua}"> █</tspan></text>
+  ${brackets(20, 20, W - 40, H - 40, 18, C.violet)}
+${svgClose(W, H)}`;
+}
+
+// ───────────────────────── nav buttons ─────────────────────────
+function navButton({ id, label, sub, color }, i) {
+  const W = 290, H = 84;
+  const extraDefs = `
+    <linearGradient id="shine" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#fff" stop-opacity="0"/>
+    </linearGradient>
+    <radialGradient id="pl" cx="35%" cy="30%" r="75%"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="${color}"/><stop offset="1" stop-color="#0B0420"/></radialGradient>`;
+  const extraCss = `
+    .sweep { animation: sweep 4s ease-in-out infinite; animation-delay: ${i * 0.6}s; }
+    @keyframes sweep { 0% { transform: translateX(-160px); } 60%, 100% { transform: translateX(${W + 40}px); } }
+    .edge { animation: edge 2.6s ease-in-out infinite; animation-delay: ${i * 0.4}s; }
+    @keyframes edge { 0%, 100% { stroke-opacity: .35; } 50% { stroke-opacity: 1; } }`;
+  const cx = 46, cy = H / 2;
+  const orbitPath = `M${cx - 28} ${cy} a28 10 0 1 0 56 0 a28 10 0 1 0 -56 0`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="${label}: ${esc(sub)}">
+  <defs>${defs(W)}${extraDefs}
+    <clipPath id="clip"><rect width="${W}" height="${H}" rx="16"/></clipPath>
+  </defs>
+  <style>${baseCss}${extraCss}
+  </style>
+  <g clip-path="url(#clip)">
+    <rect width="${W}" height="${H}" fill="${C.panel}"/>
+    <circle cx="${cx}" cy="${cy}" r="40" fill="${color}" opacity=".18" filter="url(#blur8)"/>
+    ${stars(100 + i, 18, W, H)}
+    <rect class="sweep" x="0" y="0" width="120" height="${H}" fill="url(#shine)"/>
+  </g>
+  <rect class="edge" x="1" y="1" width="${W - 2}" height="${H - 2}" rx="15" fill="none" stroke="${color}" stroke-width="1.5"/>
+  <path d="${orbitPath}" fill="none" stroke="${color}" stroke-opacity=".4" transform="rotate(-18 ${cx} ${cy})"/>
+  <circle cx="${cx}" cy="${cy}" r="13" fill="url(#pl)"/>
+  <g transform="rotate(-18 ${cx} ${cy})"><circle r="3" fill="#fff" filter="url(#soft)"><animateMotion dur="${3 + i * 0.5}s" repeatCount="indefinite" path="${orbitPath}"/></circle></g>
+  <text class="sans" x="92" y="40" font-size="20" font-weight="800" letter-spacing="3" fill="${C.text}">${label}</text>
+  <text class="mono" x="92" y="60" font-size="11" letter-spacing="1" fill="${color}">${esc(sub)}</text>
+  <text class="mono pulse" x="${W - 22}" y="${cy + 6}" text-anchor="end" font-size="18" fill="${color}">↗</text>
+</svg>`;
+}
 
 write("hero.svg", hero());
 write("status.svg", status());
 write("chronicle.svg", chronicle());
 write("footer.svg", footer());
+PROFILE.nav.forEach((n, i) => write(`nav-${n.id}.svg`, navButton(n, i)));
